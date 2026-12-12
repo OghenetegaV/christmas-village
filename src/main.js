@@ -7,6 +7,7 @@ import { OutputPass } from 'three/examples/jsm/postprocessing/OutputPass.js';
 import { Reflector } from 'three/examples/jsm/objects/Reflector.js';
 import { preloadAll, manager } from './assets.js';
 import { MODELS, buildWorld, updaters, mixers, glowMats, LIGHTS, height, SPOTS } from './world.js';
+import { createAudio } from './audio.js';
 import { buildSky, buildSnow, buildPuffs, buildFireworks, buildWishes, MOON_DIR } from './fx.js';
 
 // ------------------------------------------------------------ edit me
@@ -168,7 +169,14 @@ const scrollToP = (q, immediate) => lenis.scrollTo(q * (document.documentElement
 window.__dbg = { camera, sample, KEYS };
 window.__goto = q => { scrollToP(+q, true); p = pView = +q; };
 
+const audio = createAudio();
+const soundBtn = $('#sound');
+function setSoundIcon() { soundBtn.textContent = audio.muted ? '🔇' : '🔊'; soundBtn.setAttribute('aria-label', audio.muted ? 'Turn sound on' : 'Mute sound'); }
+soundBtn.onclick = () => { audio.started ? audio.toggle() : audio.start(); setSoundIcon(); };
+// any first interaction also starts the music (browsers block sound before a click)
+['pointerdown', 'keydown', 'touchstart'].forEach(ev => addEventListener(ev, () => { if (!audio.started) { audio.start(); setSoundIcon(); } }, { once: true }));
 function enter() {
+  audio.start(); setSoundIcon();
   $('#loader').classList.add('gone'); document.body.classList.remove('locked'); lenis.start();
   if (p < 0.02) setTimeout(() => scrollToP(STOPS[0][1]), 700);
 }
@@ -274,6 +282,7 @@ function frame() {
   mixers.forEach(m => m.update(dt));
   glowMats.forEach(m => (m.userData.uTime.value = t));
   snow(dt, t, camera);
+  audio.update(dt, (pView > 0.57 && pView < 0.68 ? 1 : 0) + (pView > 0.9 ? 0.6 : 0));
   puffs.update(dt);
   wishes.update(dt);
 

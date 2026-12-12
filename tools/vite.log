@@ -34,3 +34,42 @@
 [2m12:04:02[22m [33m[1m[vite][22m[39m [33m[2m(client)[22m[39m [2m[console.warn] [22mTHREE.WebGLShadowMap: PCFSoftShadowMap has been removed. Using PCFShadowMap instead.
 [2m12:04:12[22m [33m[1m[vite][22m[39m [33m[2m(client)[22m[39m [2m[console.warn] [22mTHREE.Clock: This module has been deprecated. Please use THREE.Timer instead.
 [2m12:04:13[22m [33m[1m[vite][22m[39m [33m[2m(client)[22m[39m [2m[console.warn] [22mTHREE.WebGLShadowMap: PCFSoftShadowMap has been removed. Using PCFShadowMap instead.
+[2m12:07:55[22m [36m[1m[vite][22m[39m [90m[2m(client)[22m[39m [32mpage reload [39m[2msrc/builders.js[22m
+[2m12:07:55[22m [36m[1m[vite][22m[39m [90m[2m(client)[22m[39m [32mpage reload [39m[2msrc/world.js[22m
+[2m12:07:55[22m [36m[1m[vite][22m[39m [90m[2m(client)[22m[39m [32mpage reload [39m[2msrc/fx.js[22m
+[2m12:07:55[22m [36m[1m[vite][22m[39m [90m[2m(client)[22m[39m [32mpage reload [39m[2msrc/main.js[22m
+[2m12:07:56[22m [36m[1m[vite][22m[39m [90m[2m(client)[22m[39m [32mdependency optimized: [33mthree/examples/jsm/objects/Reflector.js[32m[39m
+[2m12:07:56[22m [31m[1m[vite][22m[39m [31m[2m(client)[22m[39m [31m[Unhandled error] [1mError[22m: not preloaded: holiday/cabin-overhang-door-rotate
+[39m > get src/assets.js:29:17
+    27 |  export function get(name, { x = 0, y = 0, z = 0, ry = 0, s = 1, parent } = {}) {
+    28 |    const g = ready.get(name);
+    29 |    if (!g) throw new Error('not preloaded: ' + name);
+       |                   ^
+    30 |    const o = g.animations?.length ? skClone(g.scene) : g.scene.clone(true);
+    31 |    o.position.set(x, y, z); o.rotation.y = ry; o.scale.setScalar(s);
+ > piece src/builders.js?t=1797073675619:17:41
+ > cabin src/builders.js?t=1797073675619:21:5
+ > ../../../../../../lab2.html?html-proxy=&index=0.js:11:11
+
+[2m12:07:57[22m [33m[1m[vite][22m[39m [33m[2m(client)[22m[39m [2m[console.warn] [22mTHREE.Clock: This module has been deprecated. Please use THREE.Timer instead.
+[2m12:07:58[22m [33m[1m[vite][22m[39m [33m[2m(client)[22m[39m [2m[console.warn] [22mTHREE.WebGLShadowMap: PCFSoftShadowMap has been removed. Using PCFShadowMap instead.
+[2m12:08:07[22m [33m[1m[vite][22m[39m [33m[2m(client)[22m[39m [2m[console.warn] [22mTHREE.Clock: This module has been deprecated. Please use THREE.Timer instead.
+[2m12:08:08[22m [33m[1m[vite][22m[39m [33m[2m(client)[22m[39m [2m[console.warn] [22mTHREE.WebGLShadowMap: PCFSoftShadowMap has been removed. Using PCFShadowMap instead.
+[2m12:31:32[22m [36m[1m[vite][22m[39m [90m[2m(client)[22m[39m [32mpage reload [39m[2msrc/main.js[22m
+[2m12:31:32[22m [36m[1m[vite][22m[39m [90m[2m(client)[22m[39m [32mpage reload [39m[2mindex.html[22m
+[2m12:31:32[22m [36m[1m[vite][22m[39m [90m[2m(client)[22m[39m [32mhmr update [39m[2m/src/style.css?direct[22m
+[2m12:31:32[22m [31m[1m[vite][22m[39m [31m[2m(client)[22m[39m [31m[Unhandled error] [1mError[22m: not preloaded: holiday/cabin-overhang-door-rotate
+[39m > get src/assets.js:29:17
+    27 |  export function get(name, { x = 0, y = 0, z = 0, ry = 0, s = 1, parent } = {}) {
+    28 |    const g = ready.get(name);
+    29 |    if (!g) throw new Error('not preloaded: ' + name);
+       |                   ^
+    30 |    const o = g.animations?.length ? skClone(g.scene) : g.scene.clone(true);
+    31 |    o.position.set(x, y, z); o.rotation.y = ry; o.scale.setScalar(s);
+ > piece src/builders.js?t=1797073675619:17:41
+ > cabin src/builders.js?t=1797073675619:21:5
+ > ../../../../../../lab2.html?html-proxy=&index=0.js:11:11
+
+[2m12:31:34[22m [33m[1m[vite][22m[39m [33m[2m(client)[22m[39m [2m[console.warn] [22mTHREE.Clock: This module has been deprecated. Please use THREE.Timer instead.
+[2m12:31:38[22m [33m[1m[vite][22m[39m [33m[2m(client)[22m[39m [2m[console.warn] [22mTHREE.Clock: This module has been deprecated. Please use THREE.Timer instead.
+[2m12:31:38[22m [33m[1m[vite][22m[39m [33m[2m(client)[22m[39m [2m[console.warn] [22mTHREE.WebGLShadowMap: PCFSoftShadowMap has been removed. Using PCFShadowMap instead.

@@ -1,0 +1,10 @@
+import puppeteer from 'puppeteer-core';
+const b = await puppeteer.launch({ executablePath: 'C:/Program Files/Google/Chrome/Application/chrome.exe', headless: 'new', args: ['--use-angle=swiftshader','--enable-unsafe-swiftshader','--autoplay-policy=no-user-gesture-required'] });
+const pg = await b.newPage(); const logs = [];
+pg.on('console', m => m.type() === 'error' && logs.push(m.text())); pg.on('pageerror', e => logs.push('PAGEERROR ' + e.message));
+await pg.goto('http://localhost:5199/', { waitUntil: 'networkidle0', timeout: 120000 });
+await pg.waitForFunction(() => !document.querySelector('#enter').disabled, { timeout: 120000 });
+await pg.click('#enter'); await new Promise(r => setTimeout(r, 3000));
+console.log('sound icon:', await pg.$eval('#sound', e => e.textContent), '| loader gone:', await pg.$eval('#loader', e => e.classList.contains('gone')));
+await pg.click('#sound'); console.log('after mute:', await pg.$eval('#sound', e => e.textContent));
+console.log('errors:', logs.length ? logs : 'none'); await b.close();

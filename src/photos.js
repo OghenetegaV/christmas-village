@@ -49,11 +49,12 @@ export function setPhotos(scene, urls = []) {
   list.slice(0, 6).forEach((url, i) => {
     const side = i % 2 ? 1 : -1, z = -13 - Math.floor(i / 2) * 4.6;
     const f = new THREE.Group(); f.position.set(side * 2.45, 0, z); f.rotation.y = side * -0.55;
-    const post = new THREE.Mesh(new THREE.BoxGeometry(0.1, 2.2, 0.1), wood); post.position.y = 1.1;
+    // two legs set behind the frame, so the wood never crosses the photo
+    const legs = [-0.55, 0.55].map(x => { const l = new THREE.Mesh(new THREE.BoxGeometry(0.1, 2.9, 0.1), wood); l.position.set(x, 1.45, -0.12); return l; });
     const frame = new THREE.Mesh(new THREE.BoxGeometry(1.5, 1.2, 0.08), gold); frame.position.y = 2.35;
     const pic = new THREE.Mesh(new THREE.PlaneGeometry(1.32, 1.02), photoMat(new THREE.Texture())); pic.position.set(0, 2.35, 0.045);
     const snow = new THREE.Mesh(new THREE.BoxGeometry(1.58, 0.08, 0.16), new THREE.MeshStandardMaterial({ color: '#f4f7ff' })); snow.position.y = 2.99;
-    f.add(post, frame, pic, snow); group.add(f);
+    f.add(...legs, frame, pic, snow); group.add(f);
     loader.load(url, t => { pic.material.map = pic.material.emissiveMap = cover(t, 1.32 / 1.02); pic.material.needsUpdate = true; });
   });
 }

@@ -2,3 +2,4 @@ node_modules/
 _packs/
 shots/
 dist/
+_gen/

@@ -1,0 +1,21 @@
+#stage { position: fixed; inset: 0; overflow: hidden; background: #05081a; }
+.scene { position: absolute; inset: -4%; opacity: 0; will-change: transform, opacity, filter; }
+.scene img { width: 100%; height: 100%; object-fit: cover; display: block; }
+#snowfx { position: fixed; inset: 0; width: 100vw; height: 100vh; pointer-events: none; z-index: 2; }
+#vignette { position: fixed; inset: 0; pointer-events: none; z-index: 3;
+  background: radial-gradient(120% 90% at 50% 45%, transparent 55%, rgba(3, 5, 18, .55) 100%),
+              linear-gradient(180deg, rgba(3, 5, 18, .35) 0%, transparent 18%, transparent 70%, rgba(3, 5, 18, .6) 100%); }
+#vignette::before, #vignette::after { content: ''; position: absolute; top: 0; bottom: 0; width: 46%; opacity: var(--side, 0); transition: opacity .4s; }
+#vignette::before { left: 0; background: linear-gradient(90deg, rgba(3, 5, 18, .62), transparent); opacity: var(--l, 0); }
+#vignette::after { right: 0; background: linear-gradient(270deg, rgba(3, 5, 18, .62), transparent); opacity: var(--r, 0); }
+#lanterns { position: fixed; inset: 0; pointer-events: none; z-index: 4; }
+.skylantern { position: absolute; width: 22px; height: 30px; border-radius: 40% 40% 30% 30%;
+  background: radial-gradient(circle at 50% 70%, #fff3c4 0%, #ffb347 45%, #d9661f 100%);
+  box-shadow: 0 0 18px 6px rgba(255, 170, 70, .55), 0 0 60px 20px rgba(255, 140, 40, .25); }
+.skylantern .msg { position: absolute; left: 50%; bottom: 140%; transform: translateX(-50%); white-space: nowrap; max-width: 60vw; overflow: hidden; text-overflow: ellipsis;
+  background: rgba(10, 15, 40, .72); border: 1px solid rgba(241, 200, 106, .5); padding: 7px 12px; border-radius: 10px; font: 400 13px var(--sans); color: #fff; transition: opacity 1.2s; }
+.skylantern .msg b { color: var(--gold); font-weight: 500; }
+#headlines article, #finale, #nav, #wishbar, #journey, #toast { z-index: 20; }
+#finale { padding: 36px 24px; }
+#finale::before { content: ''; position: absolute; inset: -70px -140px; z-index: -1; pointer-events: none;
+  background: radial-gradient(closest-side, rgba(4, 6, 20, .78), rgba(4, 6, 20, .45) 60%, transparent); }

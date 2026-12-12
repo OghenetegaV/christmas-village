@@ -8,6 +8,9 @@ import { Reflector } from 'three/examples/jsm/objects/Reflector.js';
 import { preloadAll, manager, get } from './assets.js';
 import { MODELS, buildWorld, updaters, mixers, glowMats, LIGHTS, height, SPOTS, SLED } from './world.js';
 import { createAudio } from './audio.js';
+import { initAnalytics, track } from './analytics.js';
+initAnalytics();
+const T0 = performance.now();
 import { buildSky, buildSnow, buildPuffs, buildFireworks, buildWishes, MOON_DIR } from './fx.js';
 
 // ------------------------------------------------------------ edit me
@@ -21,6 +24,8 @@ const $ = s => document.querySelector(s);
 document.body.classList.add('locked');
 const MAIL = `mailto:${CONFIG.email}?subject=${encodeURIComponent('Hello from Hollybrook 🎄')}`;
 ['#hireTop', '#ctaEmail'].forEach(s => ($(s).href = MAIL)); $('#ctaX').href = `https://x.com/${CONFIG.x}`;
+[['#hireTop', 'email', 'nav'], ['#ctaEmail', 'email', 'finale'], ['#ctaX', 'x', 'finale']].forEach(([s, method, where]) =>
+  $(s).addEventListener('click', () => track('contact_click', { method, location: where, stop_name: STOPS[curStop]?.[0] })));
 
 // ------------------------------------------------------------ renderer
 const canvas = $('#scene');
@@ -121,6 +126,7 @@ loadSavedWishes();
 
 renderer.compile(scene, camera);
 $('#enter').disabled = false; $('#enter').textContent = 'Enter the village';
+track('village_loaded', { load_time_ms: Math.round(performance.now() - T0), device: isMobile ? 'mobile' : 'desktop' });
 if (location.search.includes('shot')) setTimeout(() => { $('#loader').style.display = 'none'; document.body.classList.remove('locked'); lenis.start(); }, 0);
 
 function buildMirror() {
@@ -176,20 +182,22 @@ window.__goto = q => { scrollToP(+q, true); p = pView = +q; };
 const audio = createAudio();
 const soundBtn = $('#sound');
 function setSoundIcon() { soundBtn.textContent = audio.muted ? '🔇' : '🔊'; soundBtn.setAttribute('aria-label', audio.muted ? 'Turn sound on' : 'Mute sound'); }
-soundBtn.onclick = () => { audio.started ? audio.toggle() : audio.start(); setSoundIcon(); };
+soundBtn.onclick = () => { audio.started ? audio.toggle() : audio.start(); setSoundIcon(); track('sound_toggle', { state: audio.muted ? 'off' : 'on' }); };
 // any first interaction also starts the music (browsers block sound before a click)
 ['pointerdown', 'keydown', 'touchstart'].forEach(ev => addEventListener(ev, () => { if (!audio.started) { audio.start(); setSoundIcon(); } }, { once: true }));
-function enter() {
+let enteredAt = 0;
+function enter(method = 'button') {
+  if (!enteredAt) { enteredAt = performance.now(); track('enter_village', { method, wait_ms: Math.round(enteredAt - T0) }); }
   audio.start(); setSoundIcon();
   $('#loader').classList.add('gone'); document.body.classList.remove('locked'); lenis.start();
   if (p < 0.02) setTimeout(() => scrollToP(STOPS[0][1]), 700);
 }
-$('#enter').onclick = enter; $('#skip').onclick = () => { enter(); };
-document.querySelectorAll('[data-go]').forEach(a => a.addEventListener('click', e => { e.preventDefault(); if (!$('#loader').classList.contains('gone')) enter(); scrollToP(STOPS[+a.dataset.go][1]); }));
+$('#enter').onclick = () => enter('button'); $('#skip').onclick = () => enter('skip');
+document.querySelectorAll('[data-go]').forEach(a => a.addEventListener('click', e => { e.preventDefault(); track('nav_click', { target: STOPS[+a.dataset.go][0] }); if (!$('#loader').classList.contains('gone')) enter('nav'); scrollToP(STOPS[+a.dataset.go][1]); }));
 
 // journey bar
 const ol = $('#journey ol');
-STOPS.forEach(([label, sp], i) => { const li = document.createElement('li'); li.textContent = label; li.onclick = () => scrollToP(sp); ol.appendChild(li); });
+STOPS.forEach(([label, sp], i) => { const li = document.createElement('li'); li.textContent = label; li.onclick = () => { track('journey_click', { target: label, from: STOPS[curStop]?.[0] }); scrollToP(sp); }; ol.appendChild(li); });
 const lis = [...ol.children];
 
 // headlines
@@ -214,8 +222,28 @@ $('#wishbar').addEventListener('submit', e => {
   el.innerHTML = `“${escapeHtml(wish)}”<br><b>— ${escapeHtml(name)}</b>`; $('#labels').appendChild(el);
   labels.push({ el, w, born: performance.now() });
   const saved = JSON.parse(localStorage.getItem('hollybrook-wishes') || '[]'); saved.push({ name, wish }); localStorage.setItem('hollybrook-wishes', JSON.stringify(saved.slice(-30)));
+  track('wish_sent', { has_name: name !== 'A friend', wish_length: wish.length, stop_name: STOPS[curStop]?.[0], wishes_this_visit: ++wishCount });
   e.target.reset(); toast(`Your wish is floating over Hollybrook, ${escapeHtml(name)} ✨`);
 });
+// ------------------------------------------------------------ analytics helpers
+let curStop = -1, stopTime = 0, wishCount = 0, fpsSum = 0, fpsN = 0, fpsSent = false;
+const seenStops = new Set(), depths = new Set();
+function trackProgress(cur, dt) {
+  if (!enteredAt) return;
+  stopTime += dt; fpsSum += 1 / Math.max(dt, 1e-3); fpsN++;
+  if (cur !== curStop) {
+    if (curStop >= 0 && stopTime > 0.5) track('stop_time', { stop_name: STOPS[curStop][0], seconds: Math.round(stopTime) });
+    curStop = cur; stopTime = 0;
+    if (!seenStops.has(cur)) {
+      seenStops.add(cur);
+      track('stop_view', { stop_name: STOPS[cur][0], stop_index: cur + 1, stops_seen: seenStops.size, seconds_in: Math.round((performance.now() - enteredAt) / 1000) });
+      if (cur === STOPS.length - 1) track('finale_reached', { seconds_in: Math.round((performance.now() - enteredAt) / 1000), stops_seen: seenStops.size });
+    }
+  }
+  for (const d of [25, 50, 75, 100]) if (pView * 100 >= d - 1 && !depths.has(d)) { depths.add(d); track('village_scroll', { percent: d }); }
+  if (!fpsSent && fpsN > 600) { fpsSent = true; const f = fpsSum / fpsN; track('performance', { fps: Math.round(f), fps_band: f > 50 ? 'smooth' : f > 30 ? 'ok' : 'slow', device: isMobile ? 'mobile' : 'desktop' }); }
+}
+addEventListener('visibilitychange', () => { if (document.hidden && curStop >= 0) track('stop_time', { stop_name: STOPS[curStop][0], seconds: Math.round(stopTime), left_page: true }); });
 const escapeHtml = s => s.replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 let toastT; function toast(msg) { const t = $('#toast'); t.innerHTML = msg; t.classList.add('on'); clearTimeout(toastT); toastT = setTimeout(() => t.classList.remove('on'), 3600); }
 
@@ -308,6 +336,7 @@ function frame() {
   $('#journey .fill').style.width = (pView * 100).toFixed(2) + '%';
   $('#journey .badge').style.left = (pView * 100).toFixed(2) + '%';
   let cur = 0; STOPS.forEach(([, sp], i) => { if (pView >= sp - 0.03) cur = i; });
+  trackProgress(cur, dt);
   lis.forEach((li, i) => li.classList.toggle('on', i === cur));
   for (let i = labels.length - 1; i >= 0; i--) {
     const L = labels[i], age = (performance.now() - L.born) / 1000;

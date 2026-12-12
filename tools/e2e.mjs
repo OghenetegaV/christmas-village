@@ -11,7 +11,7 @@ await page.goto(base + '/make.html?utm_source=test', { waitUntil: 'networkidle0'
 await page.evaluate(() => localStorage.clear());
 await page.reload({ waitUntil: 'networkidle0' });
 await page.screenshot({ path: out + '1-landing.png' });
-await page.click('[data-start]'); await wait(400);
+await page.click('#addr button[type=submit]'); await wait(400);
 await page.screenshot({ path: out + '2-gate.png' });
 await page.type('#gateForm [name=name]', 'Ada'); await page.type('#gateForm [name=email]', 'ada@example.com');
 await page.click('#gateForm [name=consent]'); await page.click('#gateForm button[type=submit]');

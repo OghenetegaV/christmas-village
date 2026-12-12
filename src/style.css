@@ -123,3 +123,17 @@ body.clean #nav, body.clean #journey, body.clean #wishbar, body.clean #headlines
 
 /* personal villages: the "My work" link belongs to the brand version only */
 body.personal #nav nav a[data-go="7"] { display: none; }
+body.personal #nav .brand .mono { display: none; }
+
+/* no intro: the loader is only a quiet progress line, then fades into the village */
+#loader { background: #070b22; transition: opacity .9s ease, visibility .9s; }
+#loader:not(.msg) .crest, #loader:not(.msg) .eyebrow, #loader:not(.msg) h1, #loader:not(.msg) .sub,
+#loader #enter, #loader .hint, #loader .skip { display: none; }
+#loader:not(.msg) .bar { margin: 0 auto; width: 160px; }
+#loader:not(.msg) .snowglobe::after { content: 'Loading the village'; display: block; margin-top: 14px; font: 400 12px var(--sans); letter-spacing: .08em; opacity: .5; }
+#loader.msg .bar { display: none; }
+/* sound needs one tap: a small label on the sound button until then */
+#sound.nudge { position: relative; animation: nudge 2.4s ease-in-out infinite; }
+#sound.nudge::after { content: 'Tap for sound'; position: absolute; right: calc(100% + 10px); top: 50%; transform: translateY(-50%); white-space: nowrap;
+  font: 500 11px var(--sans); letter-spacing: .04em; color: #fff; background: rgba(10, 14, 40, .55); padding: 6px 10px; border-radius: 6px; pointer-events: none; }
+@keyframes nudge { 50% { box-shadow: 0 0 0 6px rgba(255, 255, 255, .12); } }

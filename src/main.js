@@ -142,7 +142,7 @@ if (SLUG) {
     $('#loader .eyebrow').textContent = 'Hmm…';
     $('#loader h1').textContent = 'Village not found';
     $('#loader .sub').innerHTML = 'This link may be mistyped. <a href="/make.html" style="color:var(--gold)">Make your own village →</a>';
-    $('#enter').style.display = 'none'; throw new Error('village not found');
+    $('#loader').classList.add('msg'); throw new Error('village not found');
   }
   applyText(d, CREATOR); setPhotos(scene, d.photos);
   track('personal_village_view', { has_photos: (d.photos || []).length > 0, photo_count: (d.photos || []).length, shoutouts: (d.shoutouts || []).filter(x => x?.title || x?.text).length });
@@ -167,6 +167,7 @@ renderer.compile(scene, camera);
 $('#enter').disabled = false; $('#enter').textContent = 'Enter the village';
 track('village_loaded', { load_time_ms: Math.round(performance.now() - T0), device: isMobile ? 'mobile' : 'desktop' });
 if (location.search.includes('shot') || PREVIEW) setTimeout(() => { $('#loader').style.display = 'none'; document.body.classList.remove('locked'); lenis.start(); }, 0);
+else setTimeout(() => enter('auto'), 250);   // no intro screen: fade straight into the village
 
 function buildMirror() {
   // reflective ice under the (semi-transparent) lake surface; only rendered near the lake
@@ -220,14 +221,19 @@ window.__goto = q => { scrollToP(+q, true); p = pView = +q; };
 
 const audio = createAudio();
 const soundBtn = $('#sound');
-function setSoundIcon() { soundBtn.textContent = audio.muted ? '🔇' : '🔊'; soundBtn.setAttribute('aria-label', audio.muted ? 'Turn sound on' : 'Mute sound'); }
+function setSoundIcon() { const off = !audio.started || audio.muted; soundBtn.textContent = off ? '🔇' : '🔊'; soundBtn.setAttribute('aria-label', off ? 'Turn sound on' : 'Mute sound'); if (!off) soundBtn.classList.remove('nudge'); }
+setSoundIcon();
 soundBtn.onclick = () => { audio.started ? audio.toggle() : audio.start(); setSoundIcon(); track('sound_toggle', { state: audio.muted ? 'off' : 'on' }); };
 // any first interaction also starts the music (browsers block sound before a click)
-if (!PREVIEW) ['pointerdown', 'keydown', 'touchstart'].forEach(ev => addEventListener(ev, () => { if (!audio.started) { audio.start(); setSoundIcon(); } }, { once: true }));
+if (!PREVIEW) ['pointerdown', 'keydown', 'touchstart'].forEach(ev => addEventListener(ev, e => {
+  if (!audio.started && !e.target.closest?.('#sound')) { audio.start(); setSoundIcon(); track('sound_autostart', { via: ev }); }
+  $('#sound').classList.remove('nudge');
+}, { once: true }));
 let enteredAt = 0;
 function enter(method = 'button') {
   if (!enteredAt) { enteredAt = performance.now(); track('enter_village', { method, wait_ms: Math.round(enteredAt - T0) }); }
-  audio.start(); setSoundIcon();
+  if (method === 'auto') $('#sound').classList.add('nudge');   // sound needs a tap first; the button says so
+  else { audio.start(); setSoundIcon(); }
   $('#loader').classList.add('gone'); document.body.classList.remove('locked'); lenis.start();
   if (p < 0.02) setTimeout(() => scrollToP(STOPS[0][1]), 700);
 }

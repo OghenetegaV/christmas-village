@@ -31,6 +31,16 @@ const pick = a => a[Math.floor(rnd() * a.length)];
 const smooth = (a, b, x) => { const t = Math.min(1, Math.max(0, (x - a) / (b - a))); return t * t * (3 - 2 * t); };
 const bump = (x, z, cx, cz, h, r) => h * Math.exp(-((x - cx) ** 2 + (z - cz) ** 2) / (r * r));
 
+export const SLED = [[-35, -48], [-32, -43.5], [-27.5, -40.5], [-22.5, -41.5], [-19.5, -46], [-18.5, -51.5], [-16, -55.5]];
+function distToSled(x, z) {
+  let d = 1e9;
+  for (let i = 0; i < SLED.length - 1; i++) {
+    const [ax, az] = SLED[i], [bx, bz] = SLED[i + 1], vx = bx - ax, vz = bz - az;
+    const t = Math.max(0, Math.min(1, ((x - ax) * vx + (z - az) * vz) / (vx * vx + vz * vz)));
+    d = Math.min(d, Math.hypot(x - ax - vx * t, z - az - vz * t));
+  }
+  return d;
+}
 export const SPOTS = {
   station: new THREE.Vector3(0, 0, 42),
   square: new THREE.Vector3(0, 0, 0),
@@ -133,7 +143,15 @@ export function buildWorld(scene) {
   const p = geo.attributes.position;
   for (let i = 0; i < p.count; i++) p.setY(i, height(p.getX(i), p.getZ(i)));
   geo.computeVertexNormals();
-  const ground = new THREE.Mesh(geo, new THREE.MeshStandardMaterial({ color: '#e9eefc', roughness: 0.92 }));
+  const col = new Float32Array(p.count * 3), c = new THREE.Color();
+  for (let i = 0; i < p.count; i++) {
+    const x = p.getX(i), z = p.getZ(i), n = Math.sin(x * 0.9 + Math.cos(z * 0.7)) * Math.cos(z * 1.1 - x * 0.3) * 0.5 + 0.5;
+    const ny = geo.attributes.normal.getY(i);   // slopes a touch bluer
+    c.setRGB(0.88 + n * 0.08, 0.9 + n * 0.07, 0.97 + n * 0.03).lerp(new THREE.Color('#aeb9e6'), (1 - ny) * 1.6);
+    col.set([c.r, c.g, c.b], i * 3);
+  }
+  geo.setAttribute('color', new THREE.BufferAttribute(col, 3));
+  const ground = new THREE.Mesh(geo, new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.92 }));
   ground.receiveShadow = true; W.add(ground);
 
   buildStation(W);
@@ -240,25 +258,25 @@ function buildSquare(W) {
   ring.rotation.x = -Math.PI / 2; ring.position.y = 0.035; W.add(ring);
   const tree = glowify(place('holiday/tree-decorated-snow', 0, 0, 0.4, 6.2, W), 1.1, 1);
   W.userData.bigTree = tree;
-  lampLight(W, 0, 4, 4.5, 6, 12, new THREE.Color('#ffc66e'));
+  lampLight(W, 0, 3.5, 8.5, 4, 12, new THREE.Color('#ffc66e'));
   lampLight(W, 0, 9, -4, 4, 10, new THREE.Color('#ff9b7a'));
   // presents around the trunk
   const P = ['present-a-cube', 'present-a-rectangle', 'present-a-round', 'present-b-cube', 'present-b-rectangle', 'present-b-round'];
-  for (let i = 0; i < 22; i++) { const a = i / 22 * Math.PI * 2 + rnd() * 0.2, r = 3.3 + rnd() * 1.3; place('holiday/' + pick(P), Math.sin(a) * r, Math.cos(a) * r, rnd() * 6, 2 + rnd() * 1.6, W); }
+  for (let i = 0; i < 22; i++) { const a = i / 22 * Math.PI * 2 + rnd() * 0.2, r = 3.2 + rnd() * 0.9; place('holiday/' + pick(P), Math.sin(a) * r, Math.cos(a) * r, rnd() * 6, 1.8 + rnd() * 1.2, W); }
   // lanterns, benches, snowmen
   for (let i = 0; i < 10; i++) { const a = i / 10 * Math.PI * 2 + 0.31; if (Math.abs(Math.sin(a)) < 0.25) continue; glowify(place('holiday/lantern', Math.sin(a) * 9.6, Math.cos(a) * 9.6, 0, 1.3, W), 3, 0.2); }
-  [[0.9, 7], [2.2, 7], [4.1, 7], [5.3, 7]].forEach(([a, r]) => place('holiday/bench', Math.sin(a) * r, Math.cos(a) * r, a + Math.PI, 1.3, W));
-  person('female-f', Math.sin(0.9) * 7, Math.cos(0.9) * 7, 0.9 + Math.PI, 'sit', { dy: 0.0 });
-  person('male-e', Math.sin(4.1) * 7, Math.cos(4.1) * 7, 4.1 + Math.PI, 'sit');
+  [[1.6, 7.4], [2.5, 7.4], [3.8, 7.4], [4.7, 7.4]].forEach(([a, r]) => place('holiday/bench', Math.sin(a) * r, Math.cos(a) * r, a + Math.PI, 1.3, W));
+  person('female-f', Math.sin(1.6) * 7.25, Math.cos(1.6) * 7.25, 1.6 + Math.PI, 'sit');
+  person('male-e', Math.sin(3.8) * 7.25, Math.cos(3.8) * 7.25, 3.8 + Math.PI, 'sit');
   place('holiday/snowman-hat', 6.5, 5.5, -2.3, 1.5, W); place('holiday/snowman', -7.2, -4.2, 1, 1.4, W);
   // carollers singing to the tree
   ['female-a', 'male-g', 'female-b', 'male-a', 'female-e'].forEach((n, i) => {
-    const a = -0.9 + i * 0.16, r = 6.2; person(n, Math.sin(a) * r, Math.cos(a) * r, a + Math.PI, 'emote-yes', { speed: 0.55 });
+    const a = -0.95 + i * 0.15, r = 7.1; person(n, Math.sin(a) * r, Math.cos(a) * r, a + Math.PI, 'emote-yes', { speed: 0.55 });
   });
   // kids running around the tree
   ['female-c', 'male-c'].forEach((n, i) => {
     const o = person(n, 0, 5, 0, 'sprint', { speed: 0.9, s: 0.8 });
-    updaters.push(t => { const a = t * 0.45 + i * Math.PI; o.position.set(Math.sin(a) * 5.4, 0.03, Math.cos(a) * 5.4); o.rotation.y = a + Math.PI / 2; });
+    updaters.push(t => { const a = t * 0.45 + i * Math.PI; o.position.set(Math.sin(a) * 5.75, 0.03, Math.cos(a) * 5.75); o.rotation.y = a + Math.PI / 2; });
   });
   // houses around the square
   [72, 110, 145, 215, 250, 288].forEach(deg => {
@@ -339,6 +357,10 @@ function buildWorkshop(W) {
   const S = SPOTS.workshop, ry = -Math.PI / 4;
   const ws = cabin({ w: 2, d: 3, windows: 'b', glow: '#ffc06a', porch: true }); ws.scale.setScalar(3.2);
   ws.position.set(S.x, height(S.x, S.z), S.z); ws.rotation.y = ry; W.add(ws);
+  { // swing the front door open and keep it open
+    const door = ws.userData.door, mixer = new THREE.AnimationMixer(door);
+    const a = mixer.clipAction(THREE.AnimationClip.findByName(door.userData.clips, 'open'));
+    a.setLoop(THREE.LoopOnce); a.clampWhenFinished = true; a.play(); mixers.push(mixer); }
   const f = new THREE.Vector3(Math.sin(ry), 0, Math.cos(ry)), r = new THREE.Vector3(Math.cos(ry), 0, -Math.sin(ry));
   const at = (fw, side) => S.clone().addScaledVector(f, fw).addScaledVector(r, side);
   for (const s of [-1, 1]) { const p = at(6.8, s * 2.6); place('holiday/nutcracker', p.x, p.z, ry, 2.3, W); }
@@ -349,14 +371,17 @@ function buildWorkshop(W) {
   { const p = at(8, 5.8); place('holiday/sled-long', p.x, p.z, ry + 0.4, 2.4, W);
     for (let i = 0; i < 5; i++) place('holiday/' + pick(P), p.x + (rnd() - 0.5) * 0.8, p.z + (rnd() - 0.5) * 1.2, rnd() * 6, 1.6, W, 0.5); }
   // gingerbread crew marching presents in
+  // they march single file through the open door (door is the left cell: side -1.6, front wall at 4.8)
   for (let i = 0; i < 6; i++) {
     const g = place('holiday/gingerbread-' + (i % 2 ? 'woman' : 'man'), 0, 0, 0, 2.6, W);
     updaters.push(t => {
-      const u = (t * 0.12 + i / 6) % 1; const p = at(11 - u * 6, -0.6 + Math.sin(u * 9) * 0.3);
-      g.position.set(p.x, height(p.x, p.z) + Math.abs(Math.sin(t * 6 + i)) * 0.12, p.z); g.rotation.y = ry + Math.PI;
+      const u = (t * 0.07 + i / 6) % 1, fw = 13 - u * 9.5;            // 13 -> 3.5 (inside)
+      const p = at(fw, -1.6 + Math.sin(u * 14 + i) * 0.12 * Math.min(1, (fw - 4.8) / 2));
+      g.position.set(p.x, height(p.x, p.z) + Math.abs(Math.sin(t * 6 + i)) * 0.1, p.z); g.rotation.y = ry + Math.PI;
+      g.scale.setScalar(2.6 * Math.min(1, u / 0.04));                    // pop in at the gate
     });
   }
-  person('male-f', at(7.5, -1.6).x, at(7.5, -1.6).z, ry, 'holding-both', { s: 1.25 });
+  person('male-f', at(7.8, -3.9).x, at(7.8, -3.9).z, ry + 0.5, 'holding-both', { s: 1.25 });
   person('female-e', at(7.2, 1.8).x, at(7.2, 1.8).z, ry, 'emote-yes', { s: 1.1 });
   { const p = at(7.2, 0); lampLight(W, p.x, 3, p.z, 8, 12, new THREE.Color('#ffb15e')); }
   for (const s of [-1, 1]) { const p = at(5.4, s * 4.4); glowify(place('holiday/lantern', p.x, p.z, 0, 1.5, W), 3, 0.2); }
@@ -412,16 +437,22 @@ function buildLookout(W) {
 
 // ---------- forest + rocks around the edges
 function buildForest(W) {
-  const clear = [[0, 20, 24, 30], [0, 44, 30, 6], [-8, -50, 15, 15], [17, -42, 12, 12], [25, -16, 11, 11], [0, -88, 9, 9], [0, -18, 8, 14], [-36, -50, 6, 6]];
+  const clear = [[0, 20, 24, 30], [0, 44, 30, 6], [-8, -50, 15, 15], [17, -42, 12, 12], [25, -16, 11, 11], [0, -88, 9, 9], [0, -18, 8, 14], [-37, -50, 5, 5], [-8, 53, 18, 9]];
   const blocked = (x, z) => clear.some(([cx, cz, rx, rz]) => ((x - cx) / rx) ** 2 + ((z - cz) / rz) ** 2 < 1);
   const sets = { 'holiday/tree-snow-a': [], 'holiday/tree-snow-b': [], 'holiday/tree-snow-c': [], 'holiday/tree': [] };
   const keys = Object.keys(sets);
-  for (let i = 0; i < 2400 && Object.values(sets).flat().length < 900; i++) {
+  // a dense avenue of snowy pines along the sled run
+  for (let i = 0; i < 260; i++) {
+    const a = rnd() * Math.PI * 2, x = -27 + Math.sin(a) * rnd() * 16, z = -47 + Math.cos(a) * rnd() * 14, dd = distToSled(x, z);
+    if (dd < 4.2 || dd > 9 || Math.hypot(x - SPOTS.lake.x, z - SPOTS.lake.z) < 16) continue;
+    sets[keys[Math.floor(rnd() * 3)]].push({ x, y: height(x, z) - 0.1, z, ry: rnd() * 6, s: 1.6 + rnd() * 1.6, sy: 0.9 + rnd() * 0.4 });
+  }
+  for (let i = 0; i < 2400 && Object.values(sets).flat().length < 980; i++) {
     const a = rnd() * Math.PI * 2, r = 18 + Math.sqrt(rnd()) * 150;
     const x = Math.sin(a) * r, z = Math.cos(a) * r - 15;
     if (blocked(x, z) || (Math.abs(x) < 4 && z > -86 && z < 50)) continue;
     // keep the sled run clear
-    if (x < -14 && x > -40 && z < -36 && z > -58 && Math.hypot(x + 26, z + 45) < 11) continue;
+    if (distToSled(x, z) < 4.2) continue;
     const s = 2 + rnd() * 2.6 + (r > 90 ? 1.5 : 0);
     sets[keys[rnd() < 0.08 ? 3 : Math.floor(rnd() * 3)]].push({ x, y: height(x, z) - 0.1, z, ry: rnd() * 6, s, sy: 0.9 + rnd() * 0.4 });
   }

@@ -5,21 +5,22 @@ import { RenderPass } from 'three/examples/jsm/postprocessing/RenderPass.js';
 import { UnrealBloomPass } from 'three/examples/jsm/postprocessing/UnrealBloomPass.js';
 import { OutputPass } from 'three/examples/jsm/postprocessing/OutputPass.js';
 import { Reflector } from 'three/examples/jsm/objects/Reflector.js';
-import { preloadAll, manager } from './assets.js';
-import { MODELS, buildWorld, updaters, mixers, glowMats, LIGHTS, height, SPOTS } from './world.js';
+import { preloadAll, manager, get } from './assets.js';
+import { MODELS, buildWorld, updaters, mixers, glowMats, LIGHTS, height, SPOTS, SLED } from './world.js';
 import { createAudio } from './audio.js';
 import { buildSky, buildSnow, buildPuffs, buildFireworks, buildWishes, MOON_DIR } from './fx.js';
 
 // ------------------------------------------------------------ edit me
 const CONFIG = {
-  fiverr: 'https://www.fiverr.com/',   // TODO: Victoria's Fiverr profile link
-  upwork: 'https://www.upwork.com/',   // TODO: Victoria's Upwork profile link
+  email: 'omonighooghenetega16@gmail.com',
+  x: 'itsVictoria_dev',
 };
 
 const isMobile = matchMedia('(max-width: 760px)').matches || /Mobi|Android/i.test(navigator.userAgent);
 const $ = s => document.querySelector(s);
 document.body.classList.add('locked');
-['#hireTop', '#hireFiverr'].forEach(s => ($(s).href = CONFIG.fiverr)); $('#hireUpwork').href = CONFIG.upwork;
+const MAIL = `mailto:${CONFIG.email}?subject=${encodeURIComponent('Hello from Hollybrook 🎄')}`;
+['#hireTop', '#ctaEmail'].forEach(s => ($(s).href = MAIL)); $('#ctaX').href = `https://x.com/${CONFIG.x}`;
 
 // ------------------------------------------------------------ renderer
 const canvas = $('#scene');
@@ -57,13 +58,12 @@ const KEYS = [
   { p: 0.100, pos: [-13, 3.4, 56], look: [1, 2, 44] },            // 1 arrival
   { p: 0.178, pos: [1.4, 3.0, 39.5], look: [-0.5, 2.4, 22] },       // 2 main street
   { p: 0.255, pos: [-1.2, 2.5, 22], look: [1.5, 3.4, 6] },        // 3 main street, deeper
-  { p: 0.333, pos: [5.5, 2.8, 11.5], look: [0, 6, 0] },           // 4 the tree
+  { p: 0.333, pos: [2.4, 3.4, 16.5], look: [0, 5.4, 0] },           // 4 the tree
   { p: 0.415, pos: [7.5, 12.6, 9.5], look: [0, 12.4, 0] },          // 5 the star
   { p: 0.493, pos: [2.2, 2.5, -9], look: [-2, 1.6, -21] },        // 6 market
   { p: 0.525, pos: [-14, 15, -28], look: [-34, 14, -48] },
 ];
 // sled run: from the hilltop, curving down to the lake
-const SLED = [[-35, -48], [-32, -43.5], [-27.5, -40.5], [-22.5, -41.5], [-19.5, -46], [-18.5, -51.5], [-16, -55.5]];
 const sledFloor = SLED.map(([x, z]) => new THREE.Vector3(x, h(x, z) + 0.08, z));
 KEYS.push({ p: 0.565, pos: [-39.5, h(-38, -52) + 2.6, -53], look: [-33, h(-33, -45) + 0.5, -45] }); // 7 sled top
 sledFloor.forEach((v, i) => {
@@ -72,7 +72,7 @@ sledFloor.forEach((v, i) => {
   KEYS.push({ p: 0.585 + i * 0.013, pos: [v.x, v.y + 1.45, v.z], look: look.toArray(), ease: false });
 });
 KEYS.push(
-  { p: 0.71, pos: [-2.5, 2.1, -40], look: [-10, 0.6, -52] },       // 8 lake
+  { p: 0.71, pos: [-3.2, 1.8, -43], look: [-9, 0.7, -51] },       // 8 lake
   { p: 0.792, pos: [6, 3.4, -29], look: [17, 2.6, -42] },           // 9 workshop
   { p: 0.873, pos: [15.5, 4, -6.5], look: [25, 1.2, -17] },        // 10 stables
   { p: 0.915, pos: [14, 18, -52], look: [0, 10, -88] },
@@ -112,6 +112,10 @@ await preloadAll(MODELS);
 world.W = buildWorld(scene);
 buildChute(scene);
 const mirror = buildMirror();
+// the sled you ride on the sled run
+const rideSled = get('holiday/sled', { s: 1.05 }); rideSled.visible = false; scene.add(rideSled);
+// inspection camera: ?cam=x,y,z,lx,ly,lz
+const CAM = new URLSearchParams(location.search).get('cam')?.split(',').map(Number);
 wishes = buildWishes(scene);
 loadSavedWishes();
 
@@ -234,7 +238,15 @@ function frame() {
   sample(pView, camPos, camLook);
   camera.position.copy(camPos);
   camera.position.y += Math.sin(t * 0.6) * 0.04;
+  if (CAM) { camPos.set(CAM[0], CAM[1], CAM[2]); camLook.set(CAM[3], CAM[4], CAM[5]); camera.position.copy(camPos); }
   camera.lookAt(camLook);
+  rideSled.visible = !CAM && pView > 0.58 && pView < 0.668;
+  if (rideSled.visible) {
+    const fwd = camLook.clone().sub(camPos); fwd.y = 0; fwd.normalize();
+    const view = new THREE.Vector3(0, 0, -1).applyQuaternion(camera.quaternion), down = new THREE.Vector3(0, -1, 0).applyQuaternion(camera.quaternion);
+    rideSled.position.copy(camPos).addScaledVector(view, 1.7).addScaledVector(down, 1.0);
+    rideSled.lookAt(rideSled.position.clone().add(fwd));
+  }
   sky.position.copy(camera.position);
   sky.userData.dome.material.uniforms.uTime.value = t;
 

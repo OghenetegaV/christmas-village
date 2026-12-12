@@ -61,7 +61,7 @@ export function createAudio() {
   function scheduler() {
     // keep about 6 seconds of music queued
     while (nextT < ctx.currentTime + 6) {
-      const s = [JINGLE, WEWISH][song++ % 2];
+      const s = JINGLE; song++;
       nextT = scheduleSong(s, nextT) + 2.5;   // breath between carols
     }
   }

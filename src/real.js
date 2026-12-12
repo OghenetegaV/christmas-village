@@ -4,8 +4,8 @@ import { createAudio } from './audio.js';
 
 // ------------------------------------------------------------ edit me
 const CONFIG = {
-  email: '',          // TODO: the email Victoria wants visitors to use
-  x: '',              // TODO: Victoria's X handle, without the @
+  email: 'omonighooghenetega16@gmail.com',
+  x: 'itsVictoria_dev',
 };
 
 // Each scene: image, camera move (from -> to: scale, x%, y%), headline and side for the text.

@@ -18,7 +18,8 @@ export function cabin({ porch = Math.random() > 0.5, w = 2, d = 2, door = 0, win
   for (let i = 0; i < w; i++) {
     const x = x0 + i;
     // front + back walls
-    piece(i === door ? (porch ? `${H}cabin-overhang-door-rotate` : `${H}cabin-door-rotate`) : (wreath && i !== door && w > 1 ? `${H}cabin-wall-wreath` : win[0]), x, z0 + (d - 1), SIDE.front);
+    const wallPiece = piece(i === door ? (porch ? `${H}cabin-overhang-door-rotate` : `${H}cabin-door-rotate`) : (wreath && i !== door && w > 1 ? `${H}cabin-wall-wreath` : win[0]), x, z0 + (d - 1), SIDE.front);
+    if (i === door) g.userData.door = wallPiece;
     piece(i % 2 ? `${H}cabin-wall` : win[0], x, z0, SIDE.back);
   }
   for (let j = 0; j < d; j++) {

@@ -77,3 +77,25 @@
 [2m12:32:13[22m [33m[1m[vite][22m[39m [33m[2m(client)[22m[39m [2m[console.warn] [22mTHREE.WebGLShadowMap: PCFSoftShadowMap has been removed. Using PCFShadowMap instead.
 [2m12:34:12[22m [33m[1m[vite][22m[39m [33m[2m(client)[22m[39m [2m[console.warn] [22mTHREE.WebGLShadowMap: PCFSoftShadowMap has been removed. Using PCFShadowMap instead.
 [2m12:42:03[22m [36m[1m[vite][22m[39m [90m[2m(client)[22m[39m [32mpage reload [39m[2mreal.html[22m
+[2m12:46:36[22m [36m[1m[vite][22m[39m [90m[2m(client)[22m[39m [32mhmr update [39m[2m/src/real.css?direct[22m
+[2m12:54:29[22m [36m[1m[vite][22m[39m [90m[2m(client)[22m[39m [32mpage reload [39m[2msrc/builders.js[22m
+[2m12:54:29[22m [36m[1m[vite][22m[39m [90m[2m(client)[22m[39m [32mpage reload [39m[2msrc/builders.js[22m
+[2m12:54:29[22m [36m[1m[vite][22m[39m [90m[2m(client)[22m[39m [32mpage reload [39m[2msrc/world.js[22m
+[2m12:54:29[22m [36m[1m[vite][22m[39m [90m[2m(client)[22m[39m [32mpage reload [39m[2mindex.html[22m
+[2m12:54:29[22m [36m[1m[vite][22m[39m [90m[2m(client)[22m[39m [32mpage reload [39m[2msrc/main.js[22m
+[2m12:54:29[22m [36m[1m[vite][22m[39m [90m[2m(client)[22m[39m [32mpage reload [39m[2msrc/audio.js[22m
+[2m12:54:29[22m [36m[1m[vite][22m[39m [90m[2m(client)[22m[39m [32mpage reload [39m[2msrc/real.js[22m
+[2m12:54:29[22m [31m[1m[vite][22m[39m [31m[2m(client)[22m[39m [31m[Unhandled error] [1mError[22m: not preloaded: holiday/cabin-door-rotate
+[39m > get src/assets.js:29:17
+    27 |  export function get(name, { x = 0, y = 0, z = 0, ry = 0, s = 1, parent } = {}) {
+    28 |    const g = ready.get(name);
+    29 |    if (!g) throw new Error('not preloaded: ' + name);
+       |                   ^
+    30 |    const o = g.animations?.length ? skClone(g.scene) : g.scene.clone(true);
+    31 |    o.position.set(x, y, z); o.rotation.y = ry; o.scale.setScalar(s);
+ > piece src/builders.js?t=1797076469387:17:41
+ > cabin src/builders.js?t=1797076469387:21:23
+ > ../../../../../../lab2.html?html-proxy=&index=0.js:11:11
+
+[2m12:54:33[22m [33m[1m[vite][22m[39m [33m[2m(client)[22m[39m [2m[console.warn] [22mTHREE.Clock: This module has been deprecated. Please use THREE.Timer instead.
+[2m12:54:42[22m [36m[1m[vite][22m[39m [90m[2m(client)[22m[39m [32mpage reload [39m[2msrc/main.js[22m

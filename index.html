@@ -1,0 +1,133 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Hollybrook · A Christmas village by Victoria</title>
+  <meta name="description" content="Scroll through Hollybrook, a little 3D Christmas village built by Victoria. Make a wish on the star." />
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🎄</text></svg>" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,400;0,9..144,600;1,9..144,400&family=Poppins:wght@300;400;500;600&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/src/style.css" />
+</head>
+<body>
+  <canvas id="scene"></canvas>
+  <div id="track"></div>
+
+  <!-- loader / intro -->
+  <section id="loader">
+    <div class="snowglobe">
+      <svg viewBox="0 0 120 120" class="crest" aria-hidden="true">
+        <circle cx="60" cy="60" r="56" fill="none" stroke="currentColor" stroke-width="1.2" opacity=".5" />
+        <circle cx="60" cy="60" r="50" fill="none" stroke="currentColor" stroke-width=".6" opacity=".35" />
+        <path d="M60 22 L74 52 H66 L80 76 H68 L84 98 H36 L52 76 H40 L54 52 H46 Z" fill="currentColor" opacity=".9" />
+        <path d="M60 10 l3 7 7 .6 -5.4 4.6 1.7 7 -6.3-3.8 -6.3 3.8 1.7-7 -5.4-4.6 7-.6z" fill="#f3c969" />
+      </svg>
+      <p class="eyebrow">A Christmas greeting from</p>
+      <h1>Victoria</h1>
+      <p class="sub">Welcome to <em>Hollybrook</em>, the little village I built for you.</p>
+      <div class="bar"><span id="loadbar"></span></div>
+      <button id="enter" class="btn gold" disabled>Loading the village…</button>
+      <p class="hint">Best with sound of your own carols 🎶 · scroll to explore</p>
+    </div>
+    <button id="skip" class="skip">Skip intro</button>
+  </section>
+
+  <!-- header -->
+  <header id="nav">
+    <a class="brand" href="#" data-go="0"><span class="mono">V</span><span>Victoria<small>Designer · Developer</small></span></a>
+    <nav>
+      <a href="#" data-go="2">Village</a>
+      <a href="#" data-go="4">Make a wish</a>
+      <a href="#" data-go="7">My work</a>
+      <a href="#" data-go="9">Greeting</a>
+    </nav>
+    <a class="btn gold small" id="hireTop" target="_blank" rel="noopener">Hire me</a>
+  </header>
+
+  <!-- headlines, shown by scroll progress -->
+  <div id="headlines">
+    <article data-from="0.075" data-to="0.135" class="left">
+      <p class="kicker">Stop 01 · The Christmas Express</p>
+      <h2>All aboard.<br />You're right on time.</h2>
+      <p>The last train into Hollybrook just pulled in, and it was waiting for you.</p>
+    </article>
+    <article data-from="0.15" data-to="0.205" class="right">
+      <p class="kicker">Stop 02 · Main Street</p>
+      <h2>Every window<br />is lit for you.</h2>
+      <p>Cocoa's warm, the lights are up, and nobody's in a hurry tonight.</p>
+    </article>
+    <article data-from="0.225" data-to="0.285" class="left">
+      <p class="kicker">Stop 03 · Main Street</p>
+      <h2>Thank you for<br />this year.</h2>
+      <p>For every message, referral, review and project. This village is my little thank-you.</p>
+    </article>
+    <article data-from="0.305" data-to="0.36" class="right">
+      <p class="kicker">Stop 04 · Town Square</p>
+      <h2>The tallest tree<br />in town.</h2>
+      <p>Every light on it is someone who believed in me this year.</p>
+    </article>
+    <article data-from="0.385" data-to="0.445" class="left">
+      <p class="kicker">Stop 05 · The Star</p>
+      <h2>Make a wish<br />on the star.</h2>
+      <p>Type it in the bar below and watch your lantern float over the village.</p>
+    </article>
+    <article data-from="0.465" data-to="0.52" class="right">
+      <p class="kicker">Stop 06 · Christmas Market</p>
+      <h2>Handmade,<br />piece by piece.</h2>
+      <p>Like every site I build: no templates, every detail placed on purpose.</p>
+    </article>
+    <article data-from="0.548" data-to="0.585" class="left">
+      <p class="kicker">Stop 07 · Sled Hill</p>
+      <h2>Hold on tight.</h2>
+      <p>Real 3D, smooth scrolling, right in your browser.</p>
+    </article>
+    <article data-from="0.685" data-to="0.735" class="right">
+      <p class="kicker">Stop 08 · Frozen Lake</p>
+      <h2>Glide into<br />the new year.</h2>
+      <p>Slow down for a second. You made it through another one.</p>
+    </article>
+    <article data-from="0.765" data-to="0.82" class="left">
+      <p class="kicker">Stop 09 · The Workshop</p>
+      <h2>Where the<br />magic gets made.</h2>
+      <p>I design for the world we live in.</p>
+    </article>
+    <article data-from="0.85" data-to="0.9" class="right">
+      <p class="kicker">Stop 10 · Reindeer Stables</p>
+      <h2>The team that never<br />misses a deadline.</h2>
+      <p>I build for the world we're moving to.</p>
+    </article>
+  </div>
+
+  <!-- finale card -->
+  <section id="finale">
+    <p class="kicker">From my village to yours</p>
+    <h2>Merry Christmas<br /><em>&amp; a bright new year.</em></h2>
+    <p class="line">I design for the world we live in. I build for the world we're moving to.<br />And I show up for the world we share.</p>
+    <p class="sig">— Victoria</p>
+    <div class="ctas">
+      <a class="btn gold" id="hireFiverr" target="_blank" rel="noopener">Hire me on Fiverr</a>
+      <a class="btn ghost" id="hireUpwork" target="_blank" rel="noopener">Work with me on Upwork</a>
+    </div>
+    <p class="tiny">Want a site like this for your brand? This whole village is built in the browser with Three.js.</p>
+  </section>
+
+  <!-- wish bar -->
+  <form id="wishbar" autocomplete="off">
+    <label><span>Your name</span><input name="name" maxlength="24" placeholder="e.g. Amaka" /></label>
+    <label class="grow"><span>Your Christmas wish</span><input name="wish" maxlength="80" placeholder="Peace, good health and a big 2027…" required /></label>
+    <button class="btn gold" type="submit">Send a wish ✦</button>
+  </form>
+
+  <!-- journey bar -->
+  <nav id="journey" aria-label="Journey through the village">
+    <div class="rail"><div class="fill"></div><div class="badge">🛷</div></div>
+    <ol></ol>
+  </nav>
+
+  <div id="labels"></div>
+  <div id="toast" role="status"></div>
+  <script type="module" src="/src/main.js"></script>
+</body>
+</html>

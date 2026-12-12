@@ -1,0 +1,19 @@
+<!doctype html><html><body style="margin:0">
+<script type="module">
+import * as THREE from 'three';
+import { preloadAll } from './src/assets.js';
+import { cabin } from './src/builders.js';
+const q = new URLSearchParams(location.search);
+const r = new THREE.WebGLRenderer({ antialias: true }); r.setSize(innerWidth, innerHeight); document.body.appendChild(r.domElement);
+const s = new THREE.Scene(); s.background = new THREE.Color('#556');
+s.add(new THREE.HemisphereLight('#fff', '#667', 2)); const d = new THREE.DirectionalLight('#fff', 2); d.position.set(3, 5, 4); s.add(d);
+const n = ['wall','corner','doorway','wall-wreath','window-a','window-b','window-c','roof-snow','roof-snow-chimney','roof-snow-point','wall-roof','wall-roof-center'].map(x => 'holiday/cabin-' + x);
+await preloadAll(n);
+const a = cabin({ w: 2, d: 3 }); a.position.x = -2; s.add(a);
+const b = cabin({ w: 1, d: 2, windows: 'b' }); b.position.x = 1.5; s.add(b);
+const c = cabin({ w: 2, d: 2, windows: 'c' }); c.position.x = 4.5; c.rotation.y = -0.6; s.add(c);
+const cam = new THREE.PerspectiveCamera(40, innerWidth / innerHeight, 0.1, 100);
+const v = q.get('v') || 'front';
+if (v === 'front') cam.position.set(1, 4, 9); else cam.position.set(-4, 5, -7);
+cam.lookAt(1, 0.8, 0); r.render(s, cam);
+</script></body></html>

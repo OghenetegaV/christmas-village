@@ -1,0 +1,29 @@
+<!doctype html><html><body style="margin:0;background:#334">
+<div id="labels" style="position:fixed;inset:0;pointer-events:none;font:12px sans-serif;color:#fff"></div>
+<script type="module">
+import * as THREE from 'three';
+import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
+const q = new URLSearchParams(location.search);
+const items = (q.get('m') || '').split(',');
+const cols = +(q.get('cols') || 6);
+const r = new THREE.WebGLRenderer({ antialias: true }); r.setSize(innerWidth, innerHeight); document.body.appendChild(r.domElement);
+const s = new THREE.Scene(); s.background = new THREE.Color('#556');
+s.add(new THREE.HemisphereLight('#fff', '#667', 2)); const d = new THREE.DirectionalLight('#fff', 2); d.position.set(3, 5, 4); s.add(d);
+const sp = 3, rows = Math.ceil(items.length / cols);
+const cam = new THREE.PerspectiveCamera(35, innerWidth / innerHeight, 0.1, 500);
+const cx = (cols - 1) * sp / 2, cz = (rows - 1) * sp / 2;
+const view = q.get('view') || 'iso';
+if (view === 'top') cam.position.set(cx, 4 + rows * 4, cz + 0.01); else cam.position.set(cx + 2, 3 + rows * 2.2, cz + 4 + rows * 3);
+cam.lookAt(cx, 0, cz);
+const loader = new GLTFLoader(); const pos = [];
+await Promise.all(items.map((m, i) => new Promise(res => loader.load(`/models/${m}.glb`, g => {
+  const x = (i % cols) * sp, z = Math.floor(i / cols) * sp;
+  g.scene.position.set(x, 0, z); s.add(g.scene);
+  const gh = new THREE.GridHelper(2, 2, '#f00', '#999'); gh.position.set(x, 0.001, z); s.add(gh);
+  const ax = new THREE.AxesHelper(1.2); ax.position.set(x, 0.01, z); s.add(ax);
+  pos.push([m, new THREE.Vector3(x, -0.3, z + 1.2)]); res();
+}, undefined, () => { pos.push([m + ' (FAIL)', new THREE.Vector3((i % cols) * sp, 0, Math.floor(i / cols) * sp)]); res(); }))));
+r.render(s, cam);
+for (const [m, p] of pos) { const v = p.clone().project(cam); const el = document.createElement('div'); el.textContent = m.split('/').pop();
+  el.style.cssText = `position:absolute;left:${(v.x + 1) / 2 * innerWidth}px;top:${(1 - v.y) / 2 * innerHeight}px;transform:translateX(-50%);background:#0008;padding:1px 4px`; labels.appendChild(el); }
+</script></body></html>

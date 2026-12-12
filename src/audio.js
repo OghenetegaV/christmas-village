@@ -97,7 +97,6 @@ export function createAudio() {
       music = ctx.createGain(); music.gain.value = 0.9; music.connect(comp); music.connect(rv);
       ambience = ctx.createGain(); ambience.gain.value = 0.6; ambience.connect(comp);
       bells = ctx.createGain(); bells.gain.value = 0; bells.connect(comp); bells.connect(rv);
-      wind();
       nextT = ctx.currentTime + 0.6; scheduler(); timer = setInterval(scheduler, 1000);
       master.gain.linearRampToValueAtTime(0.85, ctx.currentTime + 2.5);
     },
@@ -107,6 +106,8 @@ export function createAudio() {
       master.gain.setTargetAtTime(muted ? 0 : 0.85, ctx.currentTime, 0.2);
       return muted;
     },
+    /** soften the music under a voice message (on) and bring it back (off) */
+    duck(on) { if (started) music.gain.setTargetAtTime(on ? 0.22 : 0.9, ctx.currentTime, on ? 0.25 : 0.8); },
     /** called every frame: sleighBells 0..1 */
     update(dt, sleighBells) {
       if (!started || muted) return;

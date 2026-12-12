@@ -6,7 +6,7 @@ import { UnrealBloomPass } from 'three/examples/jsm/postprocessing/UnrealBloomPa
 import { OutputPass } from 'three/examples/jsm/postprocessing/OutputPass.js';
 import { Reflector } from 'three/examples/jsm/objects/Reflector.js';
 import { preloadAll, manager, get } from './assets.js';
-import { MODELS, buildWorld, updaters, mixers, glowMats, LIGHTS, height, SPOTS, SLED } from './world.js';
+import { MODELS, buildWorld, updaters, mixers, glowMats, LIGHTS, height, SPOTS, SLED, person } from './world.js';
 import { createAudio } from './audio.js';
 import { initAnalytics, track } from './analytics.js';
 // ------------------------------------------------------------ personal villages (/v/slug) and the editor preview (?preview)
@@ -78,17 +78,35 @@ const KEYS = [
   { p: 0.255, pos: [-1.2, 2.5, 22], look: [1.5, 3.4, 6] },        // 3 main street, deeper
   { p: 0.333, pos: [2.4, 3.4, 16.5], look: [0, 5.4, 0] },           // 4 the tree
   { p: 0.415, pos: [7.5, 12.6, 9.5], look: [0, 12.4, 0] },          // 5 the star
-  { p: 0.493, pos: [2.2, 2.5, -9], look: [-2, 1.6, -21] },        // 6 market
-  { p: 0.525, pos: [-14, 15, -28], look: [-34, 14, -48] },
+  // 6 market: a slow walk down the street, past each pair of framed photos
+  { p: 0.493, pos: [0.4, 2.4, -6.5], look: [0, 2.0, -15] },
+  { p: 0.505, pos: [0.2, 1.65, -10.5], look: [0, 2.1, -19.5] },     // eye level, under the string lights
+  { p: 0.517, pos: [0, 1.65, -15], look: [0, 2.1, -24] },
+  { p: 0.529, pos: [0, 1.7, -19.5], look: [-1, 2.1, -28] },
+  { p: 0.545, pos: [-14, 15, -28], look: [-34, 14, -48] },
 ];
-// sled run: from the hilltop, curving down to the lake
-const sledFloor = SLED.map(([x, z]) => new THREE.Vector3(x, h(x, z) + 0.08, z));
-KEYS.push({ p: 0.565, pos: [-39.5, h(-38, -52) + 2.6, -53], look: [-33, h(-33, -45) + 0.5, -45] }); // 7 sled top
-sledFloor.forEach((v, i) => {
-  const nxt = sledFloor[Math.min(i + 1, SLED.length - 1)];
-  const look = i < SLED.length - 1 ? nxt.clone().add(new THREE.Vector3(0, 0.6, 0)) : new THREE.Vector3(-8, 0.6, -50);
-  KEYS.push({ p: 0.585 + i * 0.013, pos: [v.x, v.y + 1.45, v.z], look: look.toArray(), ease: false });
-});
+// sled run: a run that hugs the hillside; during the ride the camera follows a sled with two riders (see frame())
+const RIDE = { in0: 0.565, a: 0.585, b: 0.672 };
+const runCurve = (() => {
+  const rough = new THREE.CatmullRomCurve3(SLED.map(([x, z]) => new THREE.Vector3(x, 0, z)), false, 'centripetal');
+  const pts = rough.getSpacedPoints(120).map(v => new THREE.Vector3(v.x, h(v.x, v.z) + 0.1, v.z));
+  for (let k = 0; k < 4; k++) for (let i = 1; i < pts.length - 1; i++)       // smooth bumps, never below the snow
+    pts[i].y = Math.max(h(pts[i].x, pts[i].z) + 0.1, (pts[i - 1].y + 2 * pts[i].y + pts[i + 1].y) / 4);
+  return new THREE.CatmullRomCurve3(pts, false, 'centripetal');
+})();
+const runLen = runCurve.getLength();
+const _rp = new THREE.Vector3(), _rt = new THREE.Vector3(), _rb = new THREE.Vector3(), rideLook = new THREE.Vector3();
+function rideCam(u, outPos, outLook) {
+  runCurve.getPointAt(u, _rp); runCurve.getTangentAt(u, _rt);
+  const back = 4.4 / runLen;
+  if (u - back >= 0) runCurve.getPointAt(u - back, _rb);
+  else { runCurve.getPointAt(0, _rb); _rb.addScaledVector(runCurve.getTangentAt(0), -(back - u) * runLen); _rb.y += (back - u) * runLen * 0.35; }
+  outPos.copy(_rb); outPos.y = Math.max(outPos.y + 1.9, h(outPos.x, outPos.z) + 1.5);
+  outLook.copy(_rp).addScaledVector(_rt, 2.6); outLook.y = _rp.y + 0.15;   // frame the riders a little below centre
+}
+const rideEnd = [new THREE.Vector3(), new THREE.Vector3()]; rideCam(1, rideEnd[0], rideEnd[1]);
+KEYS.push({ p: RIDE.in0, pos: [-39.5, h(-38, -52) + 2.6, -53], look: [-33, h(-33, -45) + 0.5, -45] }); // 7 sled top
+KEYS.push({ p: RIDE.b, pos: rideEnd[0].toArray(), look: rideEnd[1].toArray() });
 KEYS.push(
   { p: 0.71, pos: [-3.2, 1.8, -43], look: [-9, 0.7, -51] },       // 8 lake
   { p: 0.792, pos: [6, 3.4, -29], look: [17, 2.6, -42] },           // 9 workshop
@@ -130,12 +148,29 @@ await preloadAll(MODELS);
 world.W = buildWorld(scene);
 buildChute(scene);
 const mirror = buildMirror();
-// the sled you ride on the sled run
-const rideSled = get('holiday/sled', { s: 1.05 }); rideSled.visible = false; scene.add(rideSled);
+// the sled that goes down the run: a parent and a kid, waiting at the top until you scroll
+const rideSled = new THREE.Group(); scene.add(rideSled);
+get('holiday/sled', { s: 1.7, parent: rideSled });
+person('female-d', 0, 0.25, 0, 'sit', { parent: rideSled, s: 0.95, dy: 0.32 });
+person('male-a', 0, -0.55, 0, 'sit', { parent: rideSled, s: 0.75, dy: 0.32 });
+rideSled.children.slice(1).forEach(c => c.position.y = 0.32);
 // inspection camera: ?cam=x,y,z,lx,ly,lz
 const CAM = new URLSearchParams(location.search).get('cam')?.split(',').map(Number);
 wishes = buildWishes(scene);
 loadSavedWishes();
+// ---- voice message: plays at the greeting with the carol softly underneath
+const voice = new Audio(); voice.preload = 'auto'; let voiceAuto = false;
+function setVoiceSrc(src) { if (!src) { voice.pause(); voice.removeAttribute('src'); return; } if (voice.src !== src) { voice.src = src; voiceAuto = false; } }
+function voiceUI() { const b = $('#voiceBtn'); if (!b) return; b.querySelector('.vi').textContent = voice.paused ? '▶' : '❚❚'; b.classList.toggle('playing', !voice.paused); }
+function playVoice(via) {
+  if (!voice.src) return;
+  if (!audio.started) { audio.start(); setSoundIcon(); }
+  voice.currentTime = voice.ended ? 0 : voice.currentTime;
+  voice.play().then(() => { audio.duck(true); voiceUI(); track('voice_play', { via }); }).catch(() => voiceUI());
+}
+voice.addEventListener('pause', () => { audio.duck(false); voiceUI(); });
+voice.addEventListener('ended', () => { audio.duck(false); voiceUI(); });
+document.addEventListener('click', e => { if (e.target.closest?.('#voiceBtn')) voice.paused ? playVoice('button') : voice.pause(); });
 if (SLUG) {
   const d = await villageData;
   if (!d) {
@@ -144,7 +179,7 @@ if (SLUG) {
     $('#loader .sub').innerHTML = 'This link may be mistyped. <a href="/make.html" style="color:var(--gold)">Make your own village →</a>';
     $('#loader').classList.add('msg'); throw new Error('village not found');
   }
-  applyText(d, CREATOR); setPhotos(scene, d.photos);
+  applyText(d, CREATOR); setPhotos(scene, d.photos); setVoiceSrc(d.voice);
   track('personal_village_view', { has_photos: (d.photos || []).length > 0, photo_count: (d.photos || []).length, shoutouts: (d.shoutouts || []).filter(x => x?.title || x?.text).length });
 }
 if (PREVIEW) {
@@ -154,7 +189,7 @@ if (PREVIEW) {
     if (e.origin !== location.origin) return;
     const m = e.data || {};
     if (m.type === 'draft') {
-      applyText(m.data, CREATOR);
+      applyText(m.data, CREATOR); setVoiceSrc(m.data.voice); voiceUI();
       const key = JSON.stringify(m.data.photos || []); if (key !== lastPhotos) { lastPhotos = key; setPhotos(scene, m.data.photos); }
     }
     if (m.type === 'goto') scrollToP(m.stop >= STOPS.length ? 0.985 : [0.10, 0.178, 0.255, 0.333, 0.415, 0.493, 0.565, 0.71, 0.792, 0.873, 0.985][m.stop]);
@@ -180,7 +215,7 @@ function buildMirror() {
 
 function buildChute(scene) {
   // icy U-shaped chute following the sled run
-  const curve = new THREE.CatmullRomCurve3(sledFloor, false, 'centripetal');
+  const curve = runCurve;
   const N = 200, M = 18, R = 1.9, pos = [], idx = [];
   for (let i = 0; i <= N; i++) {
     const t = i / N, c = curve.getPoint(t), tan = curve.getTangent(t);
@@ -214,8 +249,13 @@ function buildChute(scene) {
 const lenis = new Lenis({ lerp: 0.075, wheelMultiplier: 0.9, touchMultiplier: 1.4 });
 lenis.stop();
 let p = 0, pView = 0;
-lenis.on('scroll', e => { p = e.progress || 0; });
-const scrollToP = (q, immediate) => lenis.scrollTo(q * (document.documentElement.scrollHeight - innerHeight), { immediate, duration: 2.2 });
+// scroll → story progress. The market walk gets extra scroll so every photo is seen before moving on.
+const WARP_P = [0, 0.488, 0.545, 1], WARP_W = [1, 2.4, 1];
+const WARP_S = (() => { const seg = WARP_W.map((w, i) => (WARP_P[i + 1] - WARP_P[i]) * w), tot = seg.reduce((a, b) => a + b); let acc = 0; return [0, ...seg.map(x => (acc += x) / tot)]; })();
+const lerpKnots = (v, from, to) => { let i = 0; while (i < from.length - 2 && v > from[i + 1]) i++; return to[i] + (to[i + 1] - to[i]) * THREE.MathUtils.clamp((v - from[i]) / (from[i + 1] - from[i]), 0, 1); };
+const pFromS = s => lerpKnots(s, WARP_S, WARP_P), sFromP = q => lerpKnots(q, WARP_P, WARP_S);
+lenis.on('scroll', e => { p = pFromS(e.progress || 0); });
+const scrollToP = (q, immediate) => lenis.scrollTo(sFromP(q) * (document.documentElement.scrollHeight - innerHeight), { immediate, duration: 2.2 });
 window.__dbg = { camera, sample, KEYS };
 window.__goto = q => { scrollToP(+q, true); p = pView = +q; };
 
@@ -282,6 +322,7 @@ function trackProgress(cur, dt) {
     if (!seenStops.has(cur)) {
       seenStops.add(cur);
       track('stop_view', { stop_name: STOPS[cur][0], stop_index: cur + 1, stops_seen: seenStops.size, seconds_in: Math.round((performance.now() - enteredAt) / 1000) });
+      if (cur === STOPS.length - 1 && voice.src && !voiceAuto && audio.started && !audio.muted && !PREVIEW) { voiceAuto = true; setTimeout(() => playVoice('auto'), 1800); }
       if (cur === STOPS.length - 1) track('finale_reached', { seconds_in: Math.round((performance.now() - enteredAt) / 1000), stops_seen: seenStops.size });
     }
   }
@@ -309,16 +350,22 @@ function frame() {
 
   // camera
   sample(pView, camPos, camLook);
+  if (pView > RIDE.in0 && pView < RIDE.b) {
+    const rt = THREE.MathUtils.clamp((pView - RIDE.a) / (RIDE.b - RIDE.a), 0, 1), u = rt * rt * (3 - 2 * rt);
+    rideCam(u, tmp, rideLook); const look = rideLook;
+    const w = THREE.MathUtils.smoothstep(pView, RIDE.in0, RIDE.a);
+    camPos.lerp(tmp, w); camLook.lerp(look, w);
+  }
+  document.body.classList.toggle('riding', pView > RIDE.a - 0.008 && pView < RIDE.b - 0.004);
   camera.position.copy(camPos);
   camera.position.y += Math.sin(t * 0.6) * 0.04;
   if (CAM) { camPos.set(CAM[0], CAM[1], CAM[2]); camLook.set(CAM[3], CAM[4], CAM[5]); camera.position.copy(camPos); }
   camera.lookAt(camLook);
-  rideSled.visible = !CAM && pView > 0.58 && pView < 0.668;
-  if (rideSled.visible) {
-    const fwd = camLook.clone().sub(camPos); fwd.y = 0; fwd.normalize();
-    const view = new THREE.Vector3(0, 0, -1).applyQuaternion(camera.quaternion), down = new THREE.Vector3(0, -1, 0).applyQuaternion(camera.quaternion);
-    rideSled.position.copy(camPos).addScaledVector(view, 1.7).addScaledVector(down, 1.0);
-    rideSled.lookAt(rideSled.position.clone().add(fwd));
+  { // the sled: parked at the top, rides down with the scroll, glides to a stop by the lake
+    const rt = THREE.MathUtils.clamp((pView - RIDE.a) / (RIDE.b - RIDE.a), 0, 1), u = rt * rt * (3 - 2 * rt);
+    runCurve.getPointAt(u, rideSled.position); runCurve.getTangentAt(u, _rt);
+    rideSled.lookAt(rideSled.position.clone().add(_rt));
+    if (rt > 0 && rt < 1) rideSled.position.y += Math.sin(t * 9) * 0.02;
   }
   sky.position.copy(camera.position);
   sky.userData.dome.material.uniforms.uTime.value = t;

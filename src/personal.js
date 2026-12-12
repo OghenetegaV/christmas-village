@@ -46,7 +46,8 @@ export function applyText(d, CREATOR) {
   $('#finale .line').innerHTML = lines(d.message || 'I hope this year brings you everything you\'ve been praying for.');
   $('#finale .sig').textContent = `— ${from}`;
   const ctas = $('#finale .ctas');
-  ctas.innerHTML = `<a class="btn gold" href="${CREATOR.make}">🎄 Make one for someone you love</a>`;
+  const voiceBtn = d.voice ? `<button type="button" class="btn ghost voicebtn" id="voiceBtn"><span class="vi">▶</span> Hear ${esc(from)}'s voice message</button>` : '';
+  ctas.innerHTML = `${voiceBtn}<a class="btn gold" href="${CREATOR.make}">Make one for someone you love</a>`;
   $('#finale .tiny').innerHTML = `Made with love by <a href="${CREATOR.x}" target="_blank" rel="noopener">Victoria</a> · free to make your own`;
   // wish bar talks to the recipient
   const w = $('#wishbar input[name=wish]'); if (w) w.placeholder = `Send ${to} a wish…`;

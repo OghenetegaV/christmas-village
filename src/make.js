@@ -1,5 +1,5 @@
 // The maker: email gate → editor with live preview → publish → share.
-import { registerLead, uploadPhoto, createVillage, updateVillage, isDemo } from './backend.js';
+import { registerLead, uploadPhoto, uploadVoice, createVillage, updateVillage, isDemo } from './backend.js';
 import { STOP_NAMES } from './personal.js';
 import { initAnalytics, track } from './analytics.js';
 
@@ -65,7 +65,7 @@ function buildShouts() {
 function fill() {
   $$('[data-f]').forEach(el => el.value = draft[el.dataset.f] || '');
   $$('.shout').forEach(c => { const s = draft.shoutouts[+c.dataset.i] || {}; c.querySelector('[data-s=title]').value = s.title || ''; c.querySelector('[data-s=text]').value = s.text || ''; });
-  renderThumbs();
+  renderThumbs(); renderVoice();
 }
 let opened = false;
 function openEditor() {
@@ -140,6 +140,53 @@ function renderThumbs() {
   $$('[data-rm]').forEach(b => b.onclick = () => { draft.photos.splice(+b.dataset.rm, 1); renderThumbs(); changed(); });
 }
 
+// ------------------------------------------------------------ voice message (optional)
+const VOICE_MAX_S = 60, VOICE_MAX_BYTES = 6 * 1024 * 1024;
+let rec, recStream, recChunks = [], recTimer, recStart = 0;
+const fmt = s => `${Math.floor(s / 60)}:${String(Math.floor(s % 60)).padStart(2, '0')}`;
+function setRecUI(on) {
+  $('#recBtn').classList.toggle('on', on);
+  $('#recBtn span').textContent = on ? 'Stop' : 'Record';
+  if (!on) $('#recTime').textContent = `0:00 / ${fmt(VOICE_MAX_S)}`;
+}
+$('#recBtn').onclick = async () => {
+  if (rec?.state === 'recording') { rec.stop(); return; }
+  if (!window.MediaRecorder || !navigator.mediaDevices?.getUserMedia) { toast('This browser can\'t record. Upload a voice note instead.'); return; }
+  try { recStream = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: true, noiseSuppression: true, autoGainControl: true } }); }
+  catch { toast('We couldn\'t reach your microphone. Allow it in your browser, or upload a file instead.'); return; }
+  const type = ['audio/webm;codecs=opus', 'audio/mp4', 'audio/webm', 'audio/ogg;codecs=opus'].find(t => MediaRecorder.isTypeSupported?.(t));
+  rec = new MediaRecorder(recStream, type ? { mimeType: type, audioBitsPerSecond: 64000 } : undefined);
+  recChunks = [];
+  rec.ondataavailable = e => e.data.size && recChunks.push(e.data);
+  rec.onstop = () => {
+    recStream.getTracks().forEach(t => t.stop()); clearInterval(recTimer); setRecUI(false);
+    if (Date.now() - recStart < 800) { toast('That was very short. Press Record and speak, then press Stop.'); return; }
+    setVoice(new Blob(recChunks, { type: (rec.mimeType || 'audio/webm').split(';')[0] }), 'record');
+  };
+  rec.start(250); recStart = Date.now(); setRecUI(true); post({ type: 'goto', stop: 10 });
+  recTimer = setInterval(() => {
+    const s = (Date.now() - recStart) / 1000; $('#recTime').textContent = `${fmt(s)} / ${fmt(VOICE_MAX_S)}`;
+    if (s >= VOICE_MAX_S && rec.state === 'recording') rec.stop();
+  }, 200);
+};
+$('#voiceFile').onchange = e => {
+  const f = e.target.files[0]; e.target.value = ''; if (!f) return;
+  if (!f.type.startsWith('audio/')) return toast('That doesn\'t look like an audio file.');
+  if (f.size > VOICE_MAX_BYTES) return toast('That file is over 6 MB. Try a shorter clip (about a minute).');
+  setVoice(f, 'upload');
+};
+async function setVoice(blob, via) {
+  draft.voice = await new Promise(r => { const fr = new FileReader(); fr.onload = () => r(fr.result); fr.readAsDataURL(blob); });
+  renderVoice(); changed(); track('voice_added', { via, kb: Math.round(blob.size / 1024) });
+  toast('Voice message added. It plays at the end of the village.');
+}
+function renderVoice() {
+  const has = !!draft.voice;
+  $('#voice').hidden = has; $('#voiceDone').hidden = !has;
+  if (has && $('#voicePlay').src !== draft.voice) $('#voicePlay').src = draft.voice;
+}
+$('#voiceRm').onclick = () => { draft.voice = ''; $('#voicePlay').removeAttribute('src'); renderVoice(); changed(); };
+
 // ------------------------------------------------------------ publish + share
 $('#publish').onclick = async () => {
   if (!draft.to.trim() || !draft.from.trim()) { toast('Tell us who it\'s for and who it\'s from first 🙂'); document.querySelector('[data-f=to]').focus(); return; }
@@ -154,9 +201,13 @@ $('#publish').onclick = async () => {
       const blob = await (await fetch(draft.photos[i])).blob();
       draft.photos[i] = await uploadPhoto(blob, folder);
     }
+    if (draft.voice?.startsWith('data:')) {
+      btn.textContent = 'Wrapping your voice message…';
+      draft.voice = await uploadVoice(await (await fetch(draft.voice)).blob(), folder);
+    }
     save(K.draft, draft);
     btn.textContent = 'Building your village…';
-    const data = { v: 1, to: draft.to.trim(), from: draft.from.trim(), title: draft.title.trim(), message: draft.message.trim(), photos: draft.photos, shoutouts: draft.shoutouts.map(s => ({ title: s.title.trim(), text: s.text.trim() })) };
+    const data = { v: 1, to: draft.to.trim(), from: draft.from.trim(), title: draft.title.trim(), message: draft.message.trim(), photos: draft.photos, voice: draft.voice || '', shoutouts: draft.shoutouts.map(s => ({ title: s.title.trim(), text: s.text.trim() })) };
     let pub = load(K.pub), isUpdate = false;
     if (pub && await updateVillage(pub.slug, pub.edit_token, data)) isUpdate = true;
     else { pub = await createVillage(lead.id, `${data.to}-from-${data.from}`, data); save(K.pub, pub); }

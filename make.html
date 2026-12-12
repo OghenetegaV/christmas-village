@@ -97,7 +97,21 @@
       </details>
 
       <details open data-goto="10" class="step">
-        <summary><span>4</span> Your final message</summary>
+        <summary><span>4</span> A voice message <em class="opt">optional</em></summary>
+        <p class="muted">Say it in your own voice. It plays at the end of the village, with the Christmas music softly underneath. Up to 60 seconds.</p>
+        <div class="voice" id="voice">
+          <button type="button" class="rec" id="recBtn"><i></i><span>Record</span></button>
+          <span class="rectime" id="recTime">0:00 / 1:00</span>
+          <label class="upl">or upload a file<input type="file" id="voiceFile" accept="audio/*" hidden /></label>
+        </div>
+        <div class="voicedone" id="voiceDone" hidden>
+          <audio id="voicePlay" controls preload="metadata"></audio>
+          <button type="button" class="linkbtn" id="voiceRm">Remove</button>
+        </div>
+      </details>
+
+      <details open data-goto="10" class="step">
+        <summary><span>5</span> Your final message</summary>
         <label>Big greeting (optional)<input data-f="title" maxlength="60" placeholder="Merry Christmas, Mum." /></label>
         <label>Message<textarea data-f="message" maxlength="400" rows="4" placeholder="I hope this year brings you everything you've been praying for…"></textarea></label>
       </details>

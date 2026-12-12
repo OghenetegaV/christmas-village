@@ -78,10 +78,11 @@ end $$;
 revoke all on function public.register_lead, public.create_village, public.update_village, public.get_village from public;
 grant execute on function public.register_lead, public.create_village, public.update_village, public.get_village to anon, authenticated;
 
--- ---------------------------------------------------------------- photo storage
+-- ---------------------------------------------------------------- photo + voice-note storage
 insert into storage.buckets (id, name, public, file_size_limit, allowed_mime_types)
-values ('village-photos', 'village-photos', true, 2097152, array['image/jpeg', 'image/webp'])
-on conflict (id) do nothing;
+values ('village-photos', 'village-photos', true, 6291456,
+        array['image/jpeg', 'image/webp', 'audio/webm', 'audio/ogg', 'audio/mp4', 'audio/mpeg', 'audio/aac', 'audio/wav', 'audio/x-m4a'])
+on conflict (id) do update set file_size_limit = excluded.file_size_limit, allowed_mime_types = excluded.allowed_mime_types;
 
 drop policy if exists "upload village photos" on storage.objects;
 create policy "upload village photos" on storage.objects for insert to anon

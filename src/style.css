@@ -6,7 +6,7 @@
 html, body { margin: 0; background: #070b1f; color: var(--snow); font-family: var(--sans); }
 body.locked { overflow: hidden; }
 #scene { position: fixed; inset: 0; width: 100vw; height: 100vh; display: block; }
-#track { height: 1400vh; }
+#track { height: 1480vh; }
 
 .btn { display: inline-flex; align-items: center; justify-content: center; gap: .4em; border: 0; cursor: pointer; text-decoration: none;
   font: 500 15px/1 var(--sans); padding: 14px 22px; border-radius: 999px; transition: transform .2s, box-shadow .2s, background .2s; }
@@ -140,3 +140,12 @@ body.personal #nav .brand .mono { display: none; }
 
 /* no small eyebrow labels above headlines */
 #headlines .kicker, #finale .kicker { display: none; }
+
+/* the wish bar steps aside during the sled ride */
+#wishbar { transition: opacity .5s, transform .5s; }
+body.riding #wishbar { opacity: 0; transform: translate(-50%, 12px); pointer-events: none; }
+
+/* voice message button at the greeting */
+.voicebtn { gap: 10px; }
+.voicebtn .vi { display: inline-grid; place-items: center; width: 22px; height: 22px; border-radius: 50%; background: rgba(255, 255, 255, .9); color: #141a3a; font-size: 9px; }
+.voicebtn.playing { border-color: rgba(255, 255, 255, .6); }

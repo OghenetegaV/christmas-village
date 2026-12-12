@@ -31,7 +31,7 @@ const pick = a => a[Math.floor(rnd() * a.length)];
 const smooth = (a, b, x) => { const t = Math.min(1, Math.max(0, (x - a) / (b - a))); return t * t * (3 - 2 * t); };
 const bump = (x, z, cx, cz, h, r) => h * Math.exp(-((x - cx) ** 2 + (z - cz) ** 2) / (r * r));
 
-export const SLED = [[-35, -48], [-32, -43.5], [-27.5, -40.5], [-22.5, -41.5], [-19.5, -46], [-18.5, -51.5], [-16, -55.5]];
+export const SLED = [[-35, -48], [-32, -43.5], [-27.5, -40.5], [-23, -41.5], [-21, -46], [-21.5, -51], [-22, -55.5]];   // ends on flat snow beside the lake
 function distToSled(x, z) {
   let d = 1e9;
   for (let i = 0; i < SLED.length - 1; i++) {

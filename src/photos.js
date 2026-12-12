@@ -17,7 +17,7 @@ function cover(tex, aspect = 1) {
   tex.needsUpdate = true; return tex;
 }
 function photoMat(tex) {
-  return new THREE.MeshStandardMaterial({ map: tex, emissiveMap: tex, emissive: '#ffffff', emissiveIntensity: 0.55, roughness: 0.6 });
+  return new THREE.MeshStandardMaterial({ map: tex, emissiveMap: tex, emissive: '#ffffff', emissiveIntensity: 0.32, roughness: 0.6 });
 }
 
 export function setPhotos(scene, urls = []) {

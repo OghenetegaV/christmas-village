@@ -177,7 +177,7 @@ function buildStation(W) {
   const snowTop = new THREE.Mesh(new THREE.BoxGeometry(30.2, 0.06, 3.8), new THREE.MeshStandardMaterial({ color: '#f4f7ff', roughness: 0.9 }));
   snowTop.position.set(-3, 0.52, 42.6); W.add(snowTop);
   for (const x of [-9, -3, 3, 9]) {
-    glowify(place('holiday/lantern', x, 41.4, 0, 1.3, W, 0.5), 3, 0.2);
+    glowify(place('holiday/lantern', x, 41.4, 0, 1.3, W, 0.5), 1.5, 0.2);
     lampLight(W, x, 2.4, 41.6, 5, 8);
   }
   for (const x of [-6, 6]) place('holiday/bench', x, 41.6, Math.PI, 1.2, W, 0.5);
@@ -218,7 +218,7 @@ function buildMainStreet(W) {
       place('holiday/snow-pile', side * 3.6, z - 1.7, rnd() * 6, 1, W);
     }
     // lanterns + string lights across the street
-    for (const side of [-1, 1]) { glowify(place('holiday/lantern', side * 2.6, z - 2.5, 0, 1.25, W), 3, 0.2); }
+    for (const side of [-1, 1]) { glowify(place('holiday/lantern', side * 2.6, z - 2.5, 0, 1.25, W), 1.5, 0.2); }
     lampLight(W, 0, 2.3, z - 2.5, 7, 9);
     stringLights(W, -2.6, 2.05, z - 2.5, 2.6, 2.05, z - 2.5, i % 2 ? 'holiday/lights-colored' : 'holiday/lights-red');
   });
@@ -264,7 +264,7 @@ function buildSquare(W) {
   const P = ['present-a-cube', 'present-a-rectangle', 'present-a-round', 'present-b-cube', 'present-b-rectangle', 'present-b-round'];
   for (let i = 0; i < 22; i++) { const a = i / 22 * Math.PI * 2 + rnd() * 0.2, r = 3.2 + rnd() * 0.9; place('holiday/' + pick(P), Math.sin(a) * r, Math.cos(a) * r, rnd() * 6, 1.8 + rnd() * 1.2, W); }
   // lanterns, benches, snowmen
-  for (let i = 0; i < 10; i++) { const a = i / 10 * Math.PI * 2 + 0.31; if (Math.abs(Math.sin(a)) < 0.25) continue; glowify(place('holiday/lantern', Math.sin(a) * 9.6, Math.cos(a) * 9.6, 0, 1.3, W), 3, 0.2); }
+  for (let i = 0; i < 10; i++) { const a = i / 10 * Math.PI * 2 + 0.31; if (Math.abs(Math.sin(a)) < 0.25) continue; glowify(place('holiday/lantern', Math.sin(a) * 9.6, Math.cos(a) * 9.6, 0, 1.3, W), 1.5, 0.2); }
   [[1.6, 7.4], [2.5, 7.4], [3.8, 7.4], [4.7, 7.4]].forEach(([a, r]) => place('holiday/bench', Math.sin(a) * r, Math.cos(a) * r, a + Math.PI, 1.3, W));
   person('female-f', Math.sin(1.6) * 7.25, Math.cos(1.6) * 7.25, 1.6 + Math.PI, 'sit');
   person('male-e', Math.sin(3.8) * 7.25, Math.cos(3.8) * 7.25, 3.8 + Math.PI, 'sit');
@@ -283,7 +283,7 @@ function buildSquare(W) {
     const a = deg * Math.PI / 180, r = 15.5 + rnd() * 1.5;
     const c = cabin({ w: 2, d: pick([2, 3]), windows: pick(['a', 'b', 'c']) });
     c.scale.setScalar(1.6 + rnd() * 0.3); c.position.set(Math.sin(a) * r, 0, Math.cos(a) * r); c.rotation.y = a + Math.PI; W.add(c);
-    glowify(place('holiday/lantern', Math.sin(a) * (r - 3.4), Math.cos(a) * (r - 3.4), 0, 1.2, W), 3, 0.2);
+    glowify(place('holiday/lantern', Math.sin(a) * (r - 3.4), Math.cos(a) * (r - 3.4), 0, 1.2, W), 1.5, 0.2);
   });
   for (let i = 0; i < 6; i++) { const a = i / 6 * Math.PI * 2; lampLight(W, Math.sin(a) * 9, 2.6, Math.cos(a) * 9, 5, 9); }
 }
@@ -299,7 +299,7 @@ function buildMarket(W) {
     for (const side of [-1, 1]) {
       const st = place('town/' + pick(['stall-red', 'stall-green', 'stall-red']), side * 3.6, z, side < 0 ? Math.PI / 2 : -Math.PI / 2, 1.7, W);
       for (let k = 0; k < 4; k++) place(pick(goods), side * 3.5 + (rnd() - 0.5) * 0.5, z - 0.6 + k * 0.4, side < 0 ? Math.PI / 2 : -Math.PI / 2, 1.1, W, 1.06);
-      glowify(place('holiday/lantern-hanging', side * 3.0, z + 0.85, 0, 1.2, W, 1.25), 3.2, 0.15);
+      glowify(place('holiday/lantern-hanging', side * 3.0, z + 0.85, 0, 1.2, W, 1.25), 2.0, 0.15);
       lampLight(W, side * 2.6, 1.9, z, 4.5, 6);
       person(pick(FOLK), side * 4.4, z, side < 0 ? Math.PI / 2 : -Math.PI / 2, 'idle');
       person(pick(FOLK), side * 1.9, z + (rnd() - 0.5), side < 0 ? -Math.PI / 2 : Math.PI / 2, pick(['interact-right', 'holding-both', 'idle', 'emote-yes']), { speed: 0.7 });
@@ -318,7 +318,7 @@ function buildSledHill(W) {
   place('holiday/sled', top.x - 1.7, top.z - 1.2, -0.3, 1.6, W);
   person('male-f', top.x - 3.4, top.z - 0.6, 0.9, 'emote-yes');
   person('female-d', top.x - 2.2, top.z + 1.6, 0.2, 'idle');
-  glowify(place('holiday/lantern', top.x - 4, top.z + 2.2, 0, 1.3, W), 3, 0.2);
+  glowify(place('holiday/lantern', top.x - 4, top.z + 2.2, 0, 1.3, W), 1.5, 0.2);
   lampLight(W, top.x - 3.5, y + 2.5, top.z + 2, 7, 10);
 }
 
@@ -349,7 +349,7 @@ function buildLake(W) {
   person('female-b', fx - 1.6, fz + 0.6, 1.9, 'sit'); person('male-c', fx + 1.5, fz + 0.9, -2.1, 'sit');
   place('nature/log_stack', fx - 1.6, fz + 0.6, 0.3, 1.6, W); place('nature/log_stack', fx + 1.5, fz + 0.9, -0.4, 1.6, W);
   place('holiday/snowman', L.x - 6, L.z + 11, 0.5, 1.3, W);
-  [0.6, 1.5, 2.4, 3.6, 4.5, 5.6].forEach(a => glowify(place('holiday/lantern', L.x + Math.sin(a) * 12.8, L.z + Math.cos(a) * 12.8, 0, 1.2, W), 3, 0.2));
+  [0.6, 1.5, 2.4, 3.6, 4.5, 5.6].forEach(a => glowify(place('holiday/lantern', L.x + Math.sin(a) * 12.8, L.z + Math.cos(a) * 12.8, 0, 1.2, W), 1.5, 0.2));
 }
 
 // ---------- 7. Santa's workshop
@@ -384,7 +384,7 @@ function buildWorkshop(W) {
   person('male-f', at(7.8, -3.9).x, at(7.8, -3.9).z, ry + 0.5, 'holding-both', { s: 1.25 });
   person('female-e', at(7.2, 1.8).x, at(7.2, 1.8).z, ry, 'emote-yes', { s: 1.1 });
   { const p = at(7.2, 0); lampLight(W, p.x, 3, p.z, 8, 12, new THREE.Color('#ffb15e')); }
-  for (const s of [-1, 1]) { const p = at(5.4, s * 4.4); glowify(place('holiday/lantern', p.x, p.z, 0, 1.5, W), 3, 0.2); }
+  for (const s of [-1, 1]) { const p = at(5.4, s * 4.4); glowify(place('holiday/lantern', p.x, p.z, 0, 1.5, W), 1.5, 0.2); }
 }
 
 // ---------- 8. reindeer stables
@@ -408,14 +408,14 @@ function buildStables(W) {
   for (const [x, z] of [[S.x - 7.5, S.z + 3], [S.x - 6.8, S.z - 3.2]]) place('nature/log_stackLarge', x, z, rnd() * 3, 1.8, W);
   place('holiday/sled-long', S.x - 8.5, S.z - 0.2, 0.3, 2.2, W);
   person('male-a', S.x - 5, S.z + 5.4, -0.6, 'interact-left');
-  for (const p of [[-7.5, 6], [7, 6.5], [-3, -7.5]]) glowify(place('holiday/lantern', S.x + p[0], S.z + p[1], 0, 1.4, W), 3, 0.2);
+  for (const p of [[-7.5, 6], [7, 6.5], [-3, -7.5]]) glowify(place('holiday/lantern', S.x + p[0], S.z + p[1], 0, 1.4, W), 1.5, 0.2);
   lampLight(W, S.x, 3.5, S.z, 12, 14);
 }
 
 // ---------- 9. lookout hill + flying sleigh
 function buildLookout(W) {
   const F = SPOTS.finale, y = height(F.x, F.z);
-  for (let i = 0; i < 6; i++) { const z = F.z + 4 + i * 2.6; for (const s of [-1, 1]) glowify(place('holiday/lantern', s * 1.6, z, 0, 1.1, W), 3, 0.2); }
+  for (let i = 0; i < 6; i++) { const z = F.z + 4 + i * 2.6; for (const s of [-1, 1]) glowify(place('holiday/lantern', s * 1.6, z, 0, 1.1, W), 1.5, 0.2); }
   place('holiday/bench', -1.2, F.z + 1.6, Math.PI * 0, 1.3, W); place('holiday/bench', 1.6, F.z + 1.6, 0, 1.3, W);
   person('female-a', -1.2, F.z + 1.4, 0, 'sit'); person('male-b', -0.4, F.z + 1.4, 0, 'sit');
   glowify(place('holiday/tree-decorated-snow', 4.5, F.z - 1, 0, 2.2, W), 3, 1);

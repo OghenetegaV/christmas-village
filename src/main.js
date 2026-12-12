@@ -63,7 +63,7 @@ const pool = [...Array(isMobile ? 6 : 10)].map(() => { const l = new THREE.Point
 
 const composer = new EffectComposer(renderer);
 composer.addPass(new RenderPass(scene, camera));
-const bloom = new UnrealBloomPass(new THREE.Vector2(innerWidth / 2, innerHeight / 2), 0.75, 0.5, 0.95);
+const bloom = new UnrealBloomPass(new THREE.Vector2(innerWidth / 2, innerHeight / 2), 0.5, 0.22, 1.0);
 composer.addPass(bloom);
 composer.addPass(new OutputPass());
 

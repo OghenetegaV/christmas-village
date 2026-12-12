@@ -1,0 +1,7 @@
+{
+  "cleanUrls": true,
+  "rewrites": [
+    { "source": "/v/:slug", "destination": "/index.html" },
+    { "source": "/make", "destination": "/make.html" }
+  ]
+}

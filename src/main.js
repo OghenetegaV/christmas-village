@@ -9,7 +9,20 @@ import { preloadAll, manager, get } from './assets.js';
 import { MODELS, buildWorld, updaters, mixers, glowMats, LIGHTS, height, SPOTS, SLED } from './world.js';
 import { createAudio } from './audio.js';
 import { initAnalytics, track } from './analytics.js';
-initAnalytics();
+// ------------------------------------------------------------ personal villages (/v/slug) and the editor preview (?preview)
+import { getVillage } from './backend.js';
+import { applyText } from './personal.js';
+import { setPhotos, updatePhotos } from './photos.js';
+const QS = new URLSearchParams(location.search);
+const SLUG = location.pathname.match(/\/v\/([a-z0-9-]+)/)?.[1] || QS.get('v');
+const PREVIEW = QS.has('preview');
+const PERSONAL = !!SLUG || PREVIEW;
+const CREATOR = { make: '/make.html' + (SLUG ? `?ref=${SLUG}` : ''), x: 'https://x.com/itsVictoria_dev' };
+const villageData = SLUG ? getVillage(SLUG).catch(() => null) : null;
+if (PERSONAL) document.body.classList.add('personal');
+if (PREVIEW) document.body.classList.add('preview');
+if (QS.has('clean')) document.body.classList.add('clean');
+if (!PREVIEW) initAnalytics();
 const T0 = performance.now();
 import { buildSky, buildSnow, buildPuffs, buildFireworks, buildWishes, MOON_DIR } from './fx.js';
 
@@ -123,11 +136,37 @@ const rideSled = get('holiday/sled', { s: 1.05 }); rideSled.visible = false; sce
 const CAM = new URLSearchParams(location.search).get('cam')?.split(',').map(Number);
 wishes = buildWishes(scene);
 loadSavedWishes();
+if (SLUG) {
+  const d = await villageData;
+  if (!d) {
+    $('#loader .eyebrow').textContent = 'Hmm…';
+    $('#loader h1').textContent = 'Village not found';
+    $('#loader .sub').innerHTML = 'This link may be mistyped. <a href="/make.html" style="color:var(--gold)">Make your own village →</a>';
+    $('#enter').style.display = 'none'; throw new Error('village not found');
+  }
+  applyText(d, CREATOR); setPhotos(scene, d.photos);
+  track('personal_village_view', { has_photos: (d.photos || []).length > 0, photo_count: (d.photos || []).length, shoutouts: (d.shoutouts || []).filter(x => x?.title || x?.text).length });
+}
+if (PREVIEW) {
+  // the editor (make.html) sends drafts here as people type
+  let lastPhotos = '';
+  addEventListener('message', e => {
+    if (e.origin !== location.origin) return;
+    const m = e.data || {};
+    if (m.type === 'draft') {
+      applyText(m.data, CREATOR);
+      const key = JSON.stringify(m.data.photos || []); if (key !== lastPhotos) { lastPhotos = key; setPhotos(scene, m.data.photos); }
+    }
+    if (m.type === 'goto') scrollToP(m.stop >= STOPS.length ? 0.985 : [0.10, 0.178, 0.255, 0.333, 0.415, 0.493, 0.565, 0.71, 0.792, 0.873, 0.985][m.stop]);
+  });
+  parent.postMessage({ type: 'preview-ready' }, location.origin);
+}
+document.addEventListener('click', e => { const a = e.target.closest?.('a[href^="/make"]'); if (a) track('make_your_own_click', { from: PREVIEW ? 'preview' : SLUG ? 'personal' : 'brand' }); });
 
 renderer.compile(scene, camera);
 $('#enter').disabled = false; $('#enter').textContent = 'Enter the village';
 track('village_loaded', { load_time_ms: Math.round(performance.now() - T0), device: isMobile ? 'mobile' : 'desktop' });
-if (location.search.includes('shot')) setTimeout(() => { $('#loader').style.display = 'none'; document.body.classList.remove('locked'); lenis.start(); }, 0);
+if (location.search.includes('shot') || PREVIEW) setTimeout(() => { $('#loader').style.display = 'none'; document.body.classList.remove('locked'); lenis.start(); }, 0);
 
 function buildMirror() {
   // reflective ice under the (semi-transparent) lake surface; only rendered near the lake
@@ -184,7 +223,7 @@ const soundBtn = $('#sound');
 function setSoundIcon() { soundBtn.textContent = audio.muted ? '🔇' : '🔊'; soundBtn.setAttribute('aria-label', audio.muted ? 'Turn sound on' : 'Mute sound'); }
 soundBtn.onclick = () => { audio.started ? audio.toggle() : audio.start(); setSoundIcon(); track('sound_toggle', { state: audio.muted ? 'off' : 'on' }); };
 // any first interaction also starts the music (browsers block sound before a click)
-['pointerdown', 'keydown', 'touchstart'].forEach(ev => addEventListener(ev, () => { if (!audio.started) { audio.start(); setSoundIcon(); } }, { once: true }));
+if (!PREVIEW) ['pointerdown', 'keydown', 'touchstart'].forEach(ev => addEventListener(ev, () => { if (!audio.started) { audio.start(); setSoundIcon(); } }, { once: true }));
 let enteredAt = 0;
 function enter(method = 'button') {
   if (!enteredAt) { enteredAt = performance.now(); track('enter_village', { method, wait_ms: Math.round(enteredAt - T0) }); }
@@ -319,6 +358,7 @@ function frame() {
 
   // world motion
   updaters.forEach(f => f(t, dt));
+  updatePhotos(t);
   mixers.forEach(m => m.update(dt));
   glowMats.forEach(m => (m.userData.uTime.value = t));
   snow(dt, t, camera);

@@ -115,3 +115,11 @@ body.locked { overflow: hidden; }
   background: rgba(14, 20, 52, .55); border: 1px solid rgba(255, 255, 255, .15); backdrop-filter: blur(10px); font-size: 13px; line-height: 1.5; }
 #consent p { margin: 0 0 10px; }
 #consent div { display: flex; gap: 8px; justify-content: flex-end; }
+
+#finale .tiny a { color: var(--gold); text-decoration: none; border-bottom: 1px dotted rgba(241, 200, 106, .6); }
+body.preview #wishbar, body.preview #consent { display: none; }
+body.preview #nav { top: 10px; }
+body.clean #nav, body.clean #journey, body.clean #wishbar, body.clean #headlines, body.clean #finale, body.clean #consent { display: none !important; }
+
+/* personal villages: the "My work" link belongs to the brand version only */
+body.personal #nav nav a[data-go="7"] { display: none; }

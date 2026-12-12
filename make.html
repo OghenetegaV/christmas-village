@@ -1,0 +1,120 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Make a Christmas village for someone you love · Hollybrook</title>
+  <meta name="description" content="Turn your shout-outs, prayers and favourite photos from this year into a little 3D Christmas village made just for them. Free." />
+  <meta property="og:title" content="Make a Christmas village for someone you love" />
+  <meta property="og:description" content="Shout-outs, prayers, quotes and your favourite photos, in a 3D village made just for them. Free." />
+  <meta property="og:image" content="/make/hero.jpg" />
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🎄</text></svg>" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,400;0,9..144,600;1,9..144,400&family=Poppins:wght@300;400;500;600&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/src/make.css" />
+</head>
+<body>
+  <!-- ============ landing ============ -->
+  <section id="landing">
+    <div class="hero-bg"></div>
+    <header class="top"><span class="logo">🎄 Hollybrook</span><a class="credit" href="https://x.com/itsVictoria_dev" target="_blank" rel="noopener">by Victoria</a></header>
+    <div class="hero">
+      <p class="kicker">Free · takes 5 minutes</p>
+      <h1>Make a Christmas village<br /><em>for someone you love.</em></h1>
+      <p class="lead">Your shout-outs, prayers, quotes and favourite photos from this year, waiting for them in a little 3D village made just for them. Send it on WhatsApp in one tap.</p>
+      <div class="row">
+        <button class="btn gold big" data-start>Make my village — free</button>
+        <a class="btn ghost big" href="/" target="_blank" rel="noopener">See an example</a>
+      </div>
+      <ul class="feats">
+        <li><b>10 stops</b> for your shout-outs and wishes</li>
+        <li><b>Your photos</b> hang on the tree as ornaments</li>
+        <li><b>Music, snow, a sleigh</b> and fireworks at the end</li>
+      </ul>
+    </div>
+  </section>
+
+  <!-- ============ email gate ============ -->
+  <div id="gate" class="modal" hidden>
+    <form class="card" id="gateForm" autocomplete="on">
+      <button type="button" class="x" data-close aria-label="Close">×</button>
+      <p class="kicker">Almost there</p>
+      <h2>Where should we keep your village?</h2>
+      <p class="muted">Your email is how you'll find and edit your village later.</p>
+      <label>Your first name<input name="name" maxlength="40" required placeholder="Ada" autocomplete="given-name" /></label>
+      <label>Your email<input name="email" type="email" maxlength="200" required placeholder="you@example.com" autocomplete="email" /></label>
+      <label class="check"><input type="checkbox" name="consent" required /> <span>I agree to my email being stored, and to the occasional note from Victoria about new things she makes. Unsubscribe anytime.</span></label>
+      <button class="btn gold big" type="submit">Start building →</button>
+      <p class="err" id="gateErr"></p>
+    </form>
+  </div>
+
+  <!-- ============ editor ============ -->
+  <section id="editor" hidden>
+    <aside class="panel">
+      <header class="phead">
+        <span class="logo">🎄 Your village</span>
+        <span class="saved" id="saved">Draft saved</span>
+      </header>
+
+      <details open data-goto="0" class="step">
+        <summary><span>1</span> Who is it for?</summary>
+        <div class="grid2">
+          <label>To<input data-f="to" maxlength="30" placeholder="Mum, Tobi, The Okafors…" /></label>
+          <label>From<input data-f="from" maxlength="30" placeholder="Your name" /></label>
+        </div>
+      </details>
+
+      <details open class="step">
+        <summary><span>2</span> Shout-outs, prayers &amp; wishes</summary>
+        <p class="muted">Each one appears at a stop in the village. Leave any blank and we'll fill it with something warm.</p>
+        <div id="shouts"></div>
+      </details>
+
+      <details open data-goto="3" class="step">
+        <summary><span>3</span> Favourite photos from this year</summary>
+        <p class="muted">Up to 8. They hang on the giant tree as ornaments, and in frames along the market.</p>
+        <label class="drop" id="drop"><input type="file" id="files" accept="image/*" multiple hidden /><b>+ Add photos</b><small>or drag them here</small></label>
+        <div id="thumbs"></div>
+      </details>
+
+      <details open data-goto="10" class="step">
+        <summary><span>4</span> Your final message</summary>
+        <label>Big greeting (optional)<input data-f="title" maxlength="60" placeholder="Merry Christmas, Mum." /></label>
+        <label>Message<textarea data-f="message" maxlength="400" rows="4" placeholder="I hope this year brings you everything you've been praying for…"></textarea></label>
+      </details>
+
+      <div class="publishbar">
+        <button class="btn gold big" id="publish">Publish my village 🎁</button>
+        <p class="muted tiny" id="pubNote">You'll get a link to send on WhatsApp.</p>
+      </div>
+    </aside>
+
+    <main class="previewwrap">
+      <div class="pv-head"><span>Live preview</span><small>Scroll inside it, or click any field on the left to jump there.</small></div>
+      <iframe id="preview" title="Live preview of your village" src="/?preview" allow="autoplay"></iframe>
+    </main>
+    <button class="btn ghost mobile-toggle" id="pvToggle">👀 Preview</button>
+  </section>
+
+  <!-- ============ share ============ -->
+  <div id="share" class="modal" hidden>
+    <div class="card">
+      <button type="button" class="x" data-close aria-label="Close">×</button>
+      <p class="kicker">It's ready 🎄</p>
+      <h2>Your village is live!</h2>
+      <p class="muted">Send this link to <b id="shareTo"></b>. It works on any phone.</p>
+      <div class="linkrow"><input id="shareLink" readonly /><button class="btn gold" id="copy">Copy</button></div>
+      <div class="sharebtns">
+        <a class="btn wa" id="shWa" target="_blank" rel="noopener">WhatsApp</a>
+        <a class="btn ghost" id="shX" target="_blank" rel="noopener">Post on 𝕏</a>
+        <a class="btn ghost" id="shOpen" target="_blank" rel="noopener">Open it</a>
+      </div>
+      <p class="muted tiny">Edits you make later update the same link. Keep this browser, or use the same email, to edit it.</p>
+    </div>
+  </div>
+  <div id="toast" role="status"></div>
+  <script type="module" src="/src/make.js"></script>
+</body>
+</html>

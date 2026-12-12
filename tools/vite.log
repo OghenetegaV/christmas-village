@@ -176,3 +176,85 @@
 [2m13:10:38[22m [33m[1m[vite][22m[39m [33m[2m(client)[22m[39m [2m[console.warn] [22mTHREE.WebGLShadowMap: PCFSoftShadowMap has been removed. Using PCFShadowMap instead.
 [2m13:11:06[22m [33m[1m[vite][22m[39m [33m[2m(client)[22m[39m [2m[console.warn] [22mTHREE.Clock: This module has been deprecated. Please use THREE.Timer instead.
 [2m13:11:06[22m [33m[1m[vite][22m[39m [33m[2m(client)[22m[39m [2m[console.warn] [22mTHREE.WebGLShadowMap: PCFSoftShadowMap has been removed. Using PCFShadowMap instead.
+[2m13:12:22[22m [36m[1m[vite][22m[39m [90m[2m(client)[22m[39m [32mpage reload [39m[2msrc/analytics.js[22m
+[2m13:12:22[22m [31m[1m[vite][22m[39m [31m[2m(client)[22m[39m [31m[Unhandled error] [1mError[22m: not preloaded: holiday/cabin-overhang-door-rotate
+[39m > get src/assets.js:29:17
+    27 |  export function get(name, { x = 0, y = 0, z = 0, ry = 0, s = 1, parent } = {}) {
+    28 |    const g = ready.get(name);
+    29 |    if (!g) throw new Error('not preloaded: ' + name);
+       |                   ^
+    30 |    const o = g.animations?.length ? skClone(g.scene) : g.scene.clone(true);
+    31 |    o.position.set(x, y, z); o.rotation.y = ry; o.scale.setScalar(s);
+ > piece src/builders.js?t=1797076469387:17:41
+ > cabin src/builders.js?t=1797076469387:21:23
+ > ../../../../../../lab2.html?html-proxy=&index=0.js:11:11
+
+[2m13:12:24[22m [33m[1m[vite][22m[39m [33m[2m(client)[22m[39m [2m[console.warn] [22mTHREE.Clock: This module has been deprecated. Please use THREE.Timer instead.
+[2m13:12:24[22m [33m[1m[vite][22m[39m [33m[2m(client)[22m[39m [2m[console.warn] [22mTHREE.WebGLShadowMap: PCFSoftShadowMap has been removed. Using PCFShadowMap instead.
+[2m13:12:35[22m [33m[1m[vite][22m[39m [33m[2m(client)[22m[39m [2m[console.warn] [22mTHREE.Clock: This module has been deprecated. Please use THREE.Timer instead.
+[2m13:12:36[22m [33m[1m[vite][22m[39m [33m[2m(client)[22m[39m [2m[console.warn] [22mTHREE.WebGLShadowMap: PCFSoftShadowMap has been removed. Using PCFShadowMap instead.
+[2m13:19:20[22m [36m[1m[vite][22m[39m [90m[2m(client)[22m[39m [32mpage reload [39m[2msrc/main.js[22m
+[2m13:19:20[22m [36m[1m[vite][22m[39m [90m[2m(client)[22m[39m [32mhmr update [39m[2m/src/style.css?direct[22m
+[2m13:19:20[22m [31m[1m[vite][22m[39m [31m[2m(client)[22m[39m [31m[Unhandled error] [1mError[22m: not preloaded: holiday/cabin-door-rotate
+[39m > get src/assets.js:29:17
+    27 |  export function get(name, { x = 0, y = 0, z = 0, ry = 0, s = 1, parent } = {}) {
+    28 |    const g = ready.get(name);
+    29 |    if (!g) throw new Error('not preloaded: ' + name);
+       |                   ^
+    30 |    const o = g.animations?.length ? skClone(g.scene) : g.scene.clone(true);
+    31 |    o.position.set(x, y, z); o.rotation.y = ry; o.scale.setScalar(s);
+ > piece src/builders.js?t=1797076469387:17:41
+ > cabin src/builders.js?t=1797076469387:21:23
+ > ../../../../../../lab2.html?html-proxy=&index=0.js:11:11
+
+[2m13:19:21[22m [36m[1m[vite][22m[39m [90m[2m(client)[22m[39m [32mdependency optimized: [33m@supabase/supabase-js[32m[39m
+[2m13:19:21[22m [36m[1m[vite][22m[39m [90m[2m(client)[22m[39m [32moptimized dependencies changed. reloading[39m
+[2m13:19:22[22m [31m[1m[vite][22m[39m [31m[2m(client)[22m[39m [31m[Unhandled error] [1mError[22m: not preloaded: holiday/cabin-overhang-door-rotate
+[39m > get src/assets.js:29:17
+    27 |  export function get(name, { x = 0, y = 0, z = 0, ry = 0, s = 1, parent } = {}) {
+    28 |    const g = ready.get(name);
+    29 |    if (!g) throw new Error('not preloaded: ' + name);
+       |                   ^
+    30 |    const o = g.animations?.length ? skClone(g.scene) : g.scene.clone(true);
+    31 |    o.position.set(x, y, z); o.rotation.y = ry; o.scale.setScalar(s);
+ > piece src/builders.js?t=1797076469387:17:41
+ > cabin src/builders.js?t=1797076469387:21:23
+ > ../../../../../../lab2.html?html-proxy=&index=0.js:11:11
+
+[2m13:19:23[22m [33m[1m[vite][22m[39m [33m[2m(client)[22m[39m [2m[console.warn] [22mTHREE.Clock: This module has been deprecated. Please use THREE.Timer instead.
+[2m13:19:44[22m [36m[1m[vite][22m[39m [90m[2m(client)[22m[39m [32mpage reload [39m[2msrc/main.js[22m
+[2m13:19:44[22m [36m[1m[vite][22m[39m [90m[2m(client)[22m[39m [32mhmr update [39m[2m/src/style.css?direct[22m
+[2m13:19:45[22m [31m[1m[vite][22m[39m [31m[2m(client)[22m[39m [31m[Unhandled error] [1mError[22m: not preloaded: holiday/cabin-overhang-door-rotate
+[39m > get src/assets.js:29:17
+    27 |  export function get(name, { x = 0, y = 0, z = 0, ry = 0, s = 1, parent } = {}) {
+    28 |    const g = ready.get(name);
+    29 |    if (!g) throw new Error('not preloaded: ' + name);
+       |                   ^
+    30 |    const o = g.animations?.length ? skClone(g.scene) : g.scene.clone(true);
+    31 |    o.position.set(x, y, z); o.rotation.y = ry; o.scale.setScalar(s);
+ > piece src/builders.js?t=1797076469387:17:41
+ > cabin src/builders.js?t=1797076469387:21:23
+ > ../../../../../../lab2.html?html-proxy=&index=0.js:11:11
+
+[2m13:19:48[22m [33m[1m[vite][22m[39m [33m[2m(client)[22m[39m [2m[console.warn] [22mTHREE.Clock: This module has been deprecated. Please use THREE.Timer instead.
+[2m13:19:49[22m [33m[1m[vite][22m[39m [33m[2m(client)[22m[39m [2m[console.warn] [22mTHREE.Clock: This module has been deprecated. Please use THREE.Timer instead.
+[2m13:19:51[22m [33m[1m[vite][22m[39m [33m[2m(client)[22m[39m [2m[console.warn] [22mTHREE.WebGLShadowMap: PCFSoftShadowMap has been removed. Using PCFShadowMap instead.
+[2m13:20:49[22m [33m[1m[vite][22m[39m [33m[2m(client)[22m[39m [2m[console.warn] [22mTHREE.Clock: This module has been deprecated. Please use THREE.Timer instead.
+[2m13:20:49[22m [33m[1m[vite][22m[39m [33m[2m(client)[22m[39m [2m[console.warn] [22mTHREE.WebGLShadowMap: PCFSoftShadowMap has been removed. Using PCFShadowMap instead.
+[2m13:21:43[22m [33m[1m[vite][22m[39m [33m[2m(client)[22m[39m [2m[console.warn] [22mTHREE.WebGLShadowMap: PCFSoftShadowMap has been removed. Using PCFShadowMap instead.
+[2m13:22:30[22m [36m[1m[vite][22m[39m [90m[2m(client)[22m[39m [32mpage reload [39m[2mmake.html[22m
+[2m13:25:10[22m [36m[1m[vite][22m[39m [90m[2m(client)[22m[39m [32mpage reload [39m[2msrc/personal.js[22m
+[2m13:25:10[22m [31m[1m[vite][22m[39m [31m[2m(client)[22m[39m [31m[Unhandled error] [1mError[22m: not preloaded: holiday/cabin-door-rotate
+[39m > get src/assets.js:29:17
+    27 |  export function get(name, { x = 0, y = 0, z = 0, ry = 0, s = 1, parent } = {}) {
+    28 |    const g = ready.get(name);
+    29 |    if (!g) throw new Error('not preloaded: ' + name);
+       |                   ^
+    30 |    const o = g.animations?.length ? skClone(g.scene) : g.scene.clone(true);
+    31 |    o.position.set(x, y, z); o.rotation.y = ry; o.scale.setScalar(s);
+ > piece src/builders.js?t=1797076469387:17:41
+ > cabin src/builders.js?t=1797076469387:21:23
+ > ../../../../../../lab2.html?html-proxy=&index=0.js:11:11
+
+[2m13:25:12[22m [33m[1m[vite][22m[39m [33m[2m(client)[22m[39m [2m[console.warn] [22mTHREE.Clock: This module has been deprecated. Please use THREE.Timer instead.
+[2m13:25:27[22m [33m[1m[vite][22m[39m [33m[2m(client)[22m[39m [2m[console.warn] [22mTHREE.WebGLShadowMap: PCFSoftShadowMap has been removed. Using PCFShadowMap instead.

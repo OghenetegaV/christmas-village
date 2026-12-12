@@ -137,3 +137,6 @@ body.personal #nav .brand .mono { display: none; }
 #sound.nudge::after { content: 'Tap for sound'; position: absolute; right: calc(100% + 10px); top: 50%; transform: translateY(-50%); white-space: nowrap;
   font: 500 11px var(--sans); letter-spacing: .04em; color: #fff; background: rgba(10, 14, 40, .55); padding: 6px 10px; border-radius: 6px; pointer-events: none; }
 @keyframes nudge { 50% { box-shadow: 0 0 0 6px rgba(255, 255, 255, .12); } }
+
+/* no small eyebrow labels above headlines */
+#headlines .kicker, #finale .kicker { display: none; }

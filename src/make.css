@@ -58,7 +58,7 @@ input::placeholder, textarea::placeholder { color: rgba(255, 255, 255, .4); }
 
 .how { list-style: none; margin: 0; padding: 22px 0 28px; display: grid; grid-template-columns: repeat(4, 1fr); gap: 24px;
   border-top: 1px solid rgba(28, 33, 30, .14); font: 400 14px/1.45 var(--sans); color: rgba(28, 33, 30, .75); }
-.how span { display: block; font: 400 11px var(--mono); color: var(--berry); margin-bottom: 6px; }
+.how li + li { border-left: 1px solid rgba(28, 33, 30, .14); padding-left: 24px; }
 
 /* the email card sits on the same paper */
 #gate { background: rgba(28, 33, 30, .45); }
@@ -77,7 +77,8 @@ input::placeholder, textarea::placeholder { color: rgba(255, 255, 255, .4); }
 @media (max-width: 860px) {
   .lgrid { grid-template-columns: 1fr; padding: 5vh 0 4vh; }
   .postcard { order: -1; width: min(88%, 420px); }
-  .how { grid-template-columns: 1fr 1fr; }
+  .how { grid-template-columns: 1fr; gap: 10px; }
+  .how li + li { border: 0; padding-left: 0; }
   .byline { display: none; }
   .addrrow { flex-wrap: wrap; border: 0; }
   .addrrow input { border-bottom: 2px solid var(--ink-d); flex-basis: 100%; }

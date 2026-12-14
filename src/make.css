@@ -141,3 +141,16 @@ input::placeholder, textarea::placeholder { color: rgba(255, 255, 255, .4); }
 .devrow span { font-size: 12px; opacity: .55; }
 .devrow:hover { opacity: .85; }
 .devwa { display: block; margin-top: 14px; text-align: center; padding: 13px; border-radius: 999px; background: #f3f1ec; color: #12301f; text-decoration: none; font-weight: 500; font-size: 15px; }
+
+/* desktop: the film runs edge to edge (80vh), the header floats over it, the ask sits underneath */
+@media (min-width: 761px) {
+  #landing { position: relative; padding: 0 0 56px; }
+  #landing .ltop { position: absolute; top: 0; left: 0; right: 0; z-index: 2; padding: 26px clamp(24px, 5vw, 72px) 60px;
+    background: linear-gradient(180deg, rgba(5, 8, 20, .55), rgba(5, 8, 20, 0)); }
+  #landing .film { position: relative; max-width: none; margin: 0; }
+  #landing .film video { height: 80vh; aspect-ratio: auto; border-radius: 0; }
+  #landing .film::after { content: ''; position: absolute; left: 0; right: 0; bottom: 0; height: 120px; pointer-events: none;
+    background: linear-gradient(0deg, rgba(5, 8, 20, .5), rgba(5, 8, 20, 0)); }
+  #landing .film figcaption { position: absolute; left: clamp(24px, 5vw, 72px); bottom: 18px; z-index: 1; margin: 0; color: rgba(243, 241, 236, .75); }
+  #landing .ask { max-width: none; margin: 44px 0 0; padding: 0 clamp(24px, 5vw, 72px); }
+}

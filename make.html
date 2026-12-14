@@ -19,7 +19,7 @@
   <section id="landing">
     <header class="ltop">
       <span class="wordmark">Hollybrook</span>
-      <a class="byline" href="https://x.com/itsVictoria_dev" target="_blank" rel="noopener">by Victoria</a>
+      <button type="button" class="byline devlink" data-devopen="landing">Contact the developer</button>
     </header>
 
     <figure class="film">
@@ -125,6 +125,17 @@
         <a class="btn ghost" id="shOpen" target="_blank" rel="noopener">Open it</a>
       </div>
       <p class="muted tiny">Edits you make later update the same link. Keep this browser, or use the same email, to edit it.</p>
+    </div>
+  </div>
+  <!-- contact the developer -->
+  <div id="dev" class="devmodal" hidden>
+    <div class="devcard" role="dialog" aria-label="Contact the developer">
+      <button type="button" class="devx" data-devclose aria-label="Close">&times;</button>
+      <p class="devname">Victoria</p>
+      <p class="devline">I build websites and experiences like this one. Say hello.</p>
+      <a class="devrow" href="mailto:omonighooghenetega16@gmail.com" data-dev="email"><span>Email</span>omonighooghenetega16@gmail.com</a>
+      <a class="devrow" href="tel:+2347059044266" data-dev="phone"><span>Phone</span>0705 904 4266</a>
+      <a class="devwa" href="https://wa.me/2347059044266" target="_blank" rel="noopener" data-dev="whatsapp">Message on WhatsApp</a>
     </div>
   </div>
   <div id="toast" role="status"></div>

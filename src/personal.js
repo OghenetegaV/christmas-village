@@ -48,7 +48,7 @@ export function applyText(d, CREATOR) {
   const ctas = $('#finale .ctas');
   const voiceBtn = d.voice ? `<button type="button" class="btn ghost voicebtn" id="voiceBtn"><span class="vi">▶</span> Hear ${esc(from)}'s voice message</button>` : '';
   ctas.innerHTML = `${voiceBtn}<a class="btn gold" href="${CREATOR.make}">Make one for someone you love</a>`;
-  $('#finale .tiny').innerHTML = `Made with love by <a href="${CREATOR.x}" target="_blank" rel="noopener">Victoria</a> · free to make your own`;
+  $('#finale .tiny').innerHTML = `<button type="button" class="devlink" data-devopen="finale">Contact the developer</button>`;
   // wish bar talks to the recipient
   const w = $('#wishbar input[name=wish]'); if (w) w.placeholder = `Send ${to} a wish…`;
 }

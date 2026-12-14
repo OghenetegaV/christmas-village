@@ -220,3 +220,13 @@ $('#copy').onclick = async () => { await navigator.clipboard.writeText($('#share
 
 let tt; function toast(m) { const t = $('#toast'); t.textContent = m; t.classList.add('on'); clearTimeout(tt); tt = setTimeout(() => t.classList.remove('on'), 3200); }
 if (isDemo) console.info('Hollybrook maker is in DEMO mode: villages are saved in this browser only. Add Supabase keys in src/backend.js.');
+
+// ---- contact the developer pop-up
+document.addEventListener('click', e => {
+  const open = e.target.closest?.('[data-devopen]'), close = e.target.closest?.('[data-devclose]'), dev = document.getElementById('dev');
+  if (!dev) return;
+  if (open) { e.preventDefault(); dev.hidden = false; track('dev_contact_open', { from: open.dataset.devopen }); }
+  else if (close || e.target === dev) dev.hidden = true;
+  const row = e.target.closest?.('[data-dev]'); if (row) track('contact_click', { method: row.dataset.dev, location: 'dev_popup' });
+});
+addEventListener('keydown', e => { if (e.key === 'Escape') { const dev = document.getElementById('dev'); if (dev) dev.hidden = true; } });

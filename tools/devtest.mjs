@@ -1,0 +1,11 @@
+import puppeteer from 'puppeteer-core';
+const b = await puppeteer.launch({ executablePath: 'C:/Program Files/Google/Chrome/Application/chrome.exe', headless: 'new', args: ['--enable-gpu', '--use-angle=d3d11', '--ignore-gpu-blocklist'] });
+const p = await b.newPage(); await p.setViewport({ width: 1280, height: 800 }); const errs = []; p.on('pageerror', e => errs.push(e.message));
+const w = ms => new Promise(r => setTimeout(r, ms));
+await p.goto('http://localhost:5199/make.html', { waitUntil: 'domcontentloaded', timeout: 90000 }); await p.evaluate(() => document.fonts.ready); await w(1500);
+await p.click('[data-devopen]'); await w(400); await p.screenshot({ path: 'shots/e2e/dev-landing.png' });
+await p.evaluate(() => localStorage.setItem('hollybrook-demo-villages', JSON.stringify({ film: { edit_token: 'x', data: { to: 'Mum', from: 'Ada', photos: [], shoutouts: [] } } })));
+await p.goto('http://localhost:5199/v/film?shot', { waitUntil: 'networkidle0', timeout: 120000 }); await w(6000);
+await p.evaluate(() => window.__goto(0.985)); await w(3000); await p.screenshot({ path: 'shots/e2e/dev-finale.png' });
+await p.click('#finale [data-devopen]'); await w(400); await p.screenshot({ path: 'shots/e2e/dev-finale-pop.png' });
+console.log('errors', errs); await b.close();

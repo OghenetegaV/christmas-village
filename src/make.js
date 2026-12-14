@@ -15,19 +15,8 @@ let draft = load(K.draft) || { to: '', from: '', title: '', message: '', shoutou
 let lead = load(K.lead);
 
 // ------------------------------------------------------------ landing + gate
-// landing: the name they type is written on the postcard, then carried into the village
-const landTo = $('#landTo'), pcName = $('#pcName');
-landTo.value = draft.to || '';
-const showName = () => pcName.textContent = landTo.value.trim() || 'someone you love';
-showName(); landTo.addEventListener('input', showName);
-$('#addr').addEventListener('submit', e => {
-  e.preventDefault();
-  const to = landTo.value.trim();
-  if (to) { draft.to = to; save(K.draft, draft); if (opened) fill(); }
-  $('#gateTitle').textContent = to ? `Where should we keep ${to}'s village?` : 'Where should we keep your village?';
-  track('make_start_click', { returning: !!lead, named: !!to });
-  lead ? openEditor() : openGate();
-});
+// landing: one button
+$$('[data-start]').forEach(b => b.onclick = () => { track('make_start_click', { returning: !!lead }); lead ? openEditor() : openGate(); });
 $$('[data-close]').forEach(b => b.onclick = () => b.closest('.modal').hidden = true);
 function openGate() { $('#gate').hidden = false; $('#gateForm [name=name]').focus(); }
 $('#gateForm').addEventListener('submit', async e => {

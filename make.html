@@ -7,50 +7,33 @@
   <meta name="description" content="Turn your shout-outs, prayers and favourite photos from this year into a little 3D Christmas village made just for them. Free." />
   <meta property="og:title" content="Make a Christmas village for someone you love" />
   <meta property="og:description" content="Shout-outs, prayers, quotes and your favourite photos, in a 3D village made just for them. Free." />
-  <meta property="og:image" content="/make/hero.jpg" />
+  <meta property="og:image" content="/make/film.jpg" />
   <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🎄</text></svg>" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Libre+Caslon+Display&family=Libre+Caslon+Text:ital@0;1&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&family=Caveat:wght@500&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600&family=Geist+Mono:wght@400;500&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="/src/make.css" />
 </head>
 <body>
-  <!-- ============ landing ============ -->
+  <!-- ============ landing: show the village, then ask ============ -->
   <section id="landing">
     <header class="ltop">
       <span class="wordmark">Hollybrook</span>
-      <span class="byline">a small Christmas project by <a href="https://x.com/itsVictoria_dev" target="_blank" rel="noopener">Victoria</a></span>
+      <a class="byline" href="https://x.com/itsVictoria_dev" target="_blank" rel="noopener">by Victoria</a>
     </header>
 
-    <div class="lgrid">
-      <div class="lcopy">
-        <h1>Send someone<br />a whole village.</h1>
-        <p class="lsub">Write them a few lines, add the photos from this year you keep going back to, and they get a snowy little town to walk through, with their name on it.</p>
-        <form class="addr" id="addr" autocomplete="off">
-          <label for="landTo">Who's it for?</label>
-          <div class="addrrow">
-            <input id="landTo" maxlength="30" placeholder="Mum, Tobi, the girls…" />
-            <button class="lbtn" type="submit">Start their village</button>
-          </div>
-        </form>
-        <p class="lnote">Free. No app. Opens on any phone. <a href="/" target="_blank" rel="noopener">See the one I made</a></p>
+    <figure class="film">
+      <video id="film" src="/make/film.mp4" poster="/make/film.jpg" autoplay muted loop playsinline preload="auto"></video>
+      <figcaption>A village Ada made for her mum</figcaption>
+    </figure>
+
+    <div class="ask">
+      <h1>Make one for someone you love.</h1>
+      <div class="askr">
+        <button class="lbtn" data-start>Make a village</button>
+        <p>Free. Takes about five minutes.<br />Your words, your photos, your voice.</p>
       </div>
-
-      <figure class="postcard" aria-hidden="true">
-        <div class="pc-img"></div>
-        <figcaption>
-          <span class="pc-to">for <b id="pcName">someone you love</b></span>
-          <span class="stamp"><i>25</i><small>XII</small></span>
-        </figcaption>
-      </figure>
     </div>
-
-    <ol class="how">
-      <li>Say who it's for</li>
-      <li>Write a shout-out, a prayer, an inside joke</li>
-      <li>Add photos. They hang on the tree</li>
-      <li>Send them the link</li>
-    </ol>
   </section>
 
   <!-- ============ email gate ============ -->

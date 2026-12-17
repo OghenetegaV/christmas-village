@@ -36,8 +36,9 @@ const isMobile = matchMedia('(max-width: 760px)').matches || /Mobi|Android/i.tes
 const $ = s => document.querySelector(s);
 document.body.classList.add('locked');
 const MAIL = `mailto:${CONFIG.email}?subject=${encodeURIComponent('Hello from Hollybrook 🎄')}`;
-['#hireTop', '#ctaEmail'].forEach(s => ($(s).href = MAIL)); $('#ctaX').href = `https://x.com/${CONFIG.x}`;
-[['#hireTop', 'email', 'nav'], ['#ctaEmail', 'email', 'finale'], ['#ctaX', 'x', 'finale']].forEach(([s, method, where]) =>
+$('#ctaEmail').href = MAIL;
+$('#hireTop').href = `https://wa.me/2347059044266?text=${encodeURIComponent('Hi Victoria, I just walked through your Christmas village 🎄')}`; $('#ctaX').href = `https://x.com/${CONFIG.x}`;
+[['#hireTop', 'whatsapp', 'nav'], ['#ctaEmail', 'email', 'finale'], ['#ctaX', 'x', 'finale']].forEach(([s, method, where]) =>
   $(s).addEventListener('click', () => track('contact_click', { method, location: where, stop_name: STOPS[curStop]?.[0] })));
 
 // ------------------------------------------------------------ renderer

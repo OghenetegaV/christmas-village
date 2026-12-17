@@ -37,7 +37,7 @@ export function applyText(d, CREATOR) {
   $('#loader h1').textContent = to;
   $('#loader .sub').innerHTML = `From <em>${esc(from)}</em>, with love. Turn your sound on.`;
   // nav
-  $('.brand .mono').textContent = (to[0] || '♥').toUpperCase();
+  const mono = $('.brand .mono'); if (mono) mono.textContent = (to[0] || '♥').toUpperCase();
   $('.brand > span:last-child').innerHTML = `For ${esc(to)}<small>From ${esc(from)}</small>`;
   const hire = $('#hireTop'); hire.textContent = 'Make your own'; hire.href = CREATOR.make; hire.removeAttribute('target');
   // finale

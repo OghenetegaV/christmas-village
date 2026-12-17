@@ -24,6 +24,9 @@ input::placeholder, textarea::placeholder { color: rgba(255, 255, 255, .4); }
 #landing { position: relative; min-height: 100vh; min-height: 100svh; overflow: hidden; background: #12301f; color: #f3f1ec; font-family: var(--sans);
   display: flex; flex-direction: column; justify-content: space-between; --pad: clamp(20px, 4.5vw, 64px); }
 #landing .bg { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 50% 50%; background: #12301f; }
+#landing .vid { opacity: 0; transition: opacity .8s ease; }
+#landing .vid.on { opacity: 1; }
+#landing .vid::-webkit-media-controls, #landing .vid::-webkit-media-controls-start-playback-button { display: none !important; -webkit-appearance: none; }
 #landing .shade { position: absolute; inset: 0; pointer-events: none;
   background: linear-gradient(180deg, rgba(4, 12, 8, .5) 0%, rgba(4, 12, 8, 0) 22%, rgba(4, 12, 8, 0) 45%, rgba(4, 12, 8, .72) 100%),
               linear-gradient(90deg, rgba(4, 12, 8, .35) 0%, rgba(4, 12, 8, 0) 55%); }

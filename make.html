@@ -17,7 +17,11 @@
 <body>
   <!-- ============ landing: show the village, then ask ============ -->
   <section id="landing">
-    <video id="film" class="bg" src="/make/film.mp4" poster="/make/film.jpg" autoplay muted loop playsinline preload="auto"></video>
+    <picture>
+      <source media="(max-width: 760px)" srcset="/make/film-m.jpg" />
+      <img class="bg" src="/make/film.jpg" alt="" fetchpriority="high" />
+    </picture>
+    <video id="film" class="bg vid" muted autoplay loop playsinline webkit-playsinline disablepictureinpicture disableremoteplayback preload="auto" aria-hidden="true"></video>
     <div class="shade" aria-hidden="true"></div>
 
     <header class="ltop">

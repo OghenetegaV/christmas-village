@@ -14,6 +14,23 @@ const save = (k, v) => localStorage.setItem(k, JSON.stringify(v));
 let draft = load(K.draft) || { to: '', from: '', title: '', message: '', shoutouts: Array.from({ length: 10 }, () => ({ title: '', text: '' })), photos: [] };
 let lead = load(K.lead);
 
+// ------------------------------------------------------------ landing film
+// The still picture is always there underneath; the film fades in over it only once it is really playing.
+// Phones get a lighter portrait cut. Muted + playsinline lets iPhones and Android autoplay; if the phone still
+// refuses (Low Power Mode, data saver), we try again on the first touch or scroll.
+(() => {
+  const v = $('#film'); if (!v) return;
+  v.muted = true; v.defaultMuted = true; v.setAttribute('muted', '');
+  v.src = matchMedia('(max-width: 760px)').matches ? '/make/film-m.mp4' : '/make/film.mp4';
+  const go = () => { if (v.paused) { const p = v.play(); if (p && p.catch) p.catch(() => {}); } };
+  v.addEventListener('playing', () => v.classList.add('on'));
+  v.addEventListener('canplay', go);
+  go();
+  const kick = () => { go(); if (!v.paused) ['touchstart', 'pointerdown', 'scroll', 'keydown'].forEach(e => removeEventListener(e, kick)); };
+  ['touchstart', 'pointerdown', 'scroll', 'keydown'].forEach(e => addEventListener(e, kick, { passive: true }));
+  document.addEventListener('visibilitychange', () => { if (!document.hidden) go(); });
+})();
+
 // ------------------------------------------------------------ landing + gate
 // landing: one button
 $$('[data-start]').forEach(b => b.onclick = () => { track('make_start_click', { returning: !!lead }); lead ? openEditor() : openGate(); });

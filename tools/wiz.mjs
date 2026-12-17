@@ -19,5 +19,7 @@ for (const [W, H, n, m] of [[1366, 768, 'desk', false], [390, 844, 'mob', true]]
   await p.click('.wcard[data-pos=now] .next'); await w(1300); await p.click('.wcard[data-pos=now] .next'); await w(1300);
   await p.screenshot({ path: `shots/e2e/wiz-${n}-5.png` });
   console.log(n, await p.$eval('#stepsLeft', e => e.textContent));
+  await p.click('#publish'); await p.waitForSelector('#share:not([hidden])', { timeout: 30000 }); await w(1200);
+  await p.screenshot({ path: `shots/e2e/wiz-${n}-share.png` });
 }
 console.log('errors', errs); await b.close();

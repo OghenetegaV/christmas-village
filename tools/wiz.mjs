@@ -11,12 +11,12 @@ for (const [W, H, n, m] of [[1366, 768, 'desk', false], [390, 844, 'mob', true]]
   await p.screenshot({ path: `shots/e2e/wiz-${n}-1.png` });
   await p.click('.wcard[data-pos=now] .next'); await w(700); await p.screenshot({ path: `shots/e2e/wiz-${n}-shake.png` });
   await p.type('[data-f=to]', 'Mum'); await p.type('[data-f=from]', 'Ada');
-  await p.click('.wcard[data-pos=now] .next'); await w(250); await p.screenshot({ path: `shots/e2e/wiz-${n}-mid.png` }); await w(700);
+  await p.click('.wcard[data-pos=now] .next'); await w(350); await p.screenshot({ path: `shots/e2e/wiz-${n}-mid.png` }); await w(350); await p.screenshot({ path: `shots/e2e/wiz-${n}-mid2.png` }); await w(800);
   await p.screenshot({ path: `shots/e2e/wiz-${n}-2.png` });
-  await p.click('.wcard[data-pos=now] .next'); await w(900);
+  await p.click('.wcard[data-pos=now] .next'); await w(1300);
   await p.click('.wcard[data-pos=now] .chip'); await w(300); await p.click('#shNext'); await w(500);
   await p.screenshot({ path: `shots/e2e/wiz-${n}-3.png` });
-  await p.click('.wcard[data-pos=now] .next'); await w(900); await p.click('.wcard[data-pos=now] .next'); await w(900);
+  await p.click('.wcard[data-pos=now] .next'); await w(1300); await p.click('.wcard[data-pos=now] .next'); await w(1300);
   await p.screenshot({ path: `shots/e2e/wiz-${n}-5.png` });
   console.log(n, await p.$eval('#stepsLeft', e => e.textContent));
 }

@@ -99,7 +99,7 @@ function goStep(n, quiet) {
   post({ type: 'goto', stop: step === 2 ? shoutAt : +cards[step].dataset.goto });
   if (quiet) return;
   $('#editor .wiz').scrollTo({ top: 0, behavior: 'smooth' }); track('editor_step', { step: step + 1 });
-  if (matchMedia('(hover: hover)').matches) setTimeout(() => cards[step].querySelector('input:not([type=file]), textarea')?.focus({ preventScroll: true }), 450);
+  if (matchMedia('(hover: hover)').matches) setTimeout(() => cards[step].querySelector('input:not([type=file]), textarea')?.focus({ preventScroll: true }), 950);
 }
 // cards waiting behind take the front card's height, so the deck reads as a neat stack
 const fitDeck = () => $('#stage').style.setProperty('--h', cards[step].offsetHeight + 'px');

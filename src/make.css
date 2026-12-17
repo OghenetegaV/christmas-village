@@ -20,23 +20,38 @@ input, textarea { display: block; width: 100%; margin-top: 6px; padding: 12px 14
 input:focus, textarea:focus { border-color: rgba(241, 200, 106, .7); background: rgba(255, 255, 255, .1); }
 input::placeholder, textarea::placeholder { color: rgba(255, 255, 255, .4); }
 
-/* landing: the film does the selling, then one question */
-#landing { --w: min(1180px, calc((100vh - 250px) * 1.7778)); min-height: 100vh; display: flex; flex-direction: column; background: #12301f; color: #f3f1ec;
-  padding: 0 clamp(18px, 5vw, 72px) 48px; font-family: var(--sans); }
-.ltop { display: flex; justify-content: space-between; align-items: baseline; padding: 24px 0 22px; }
-.wordmark { font: 600 17px/1 var(--sans); letter-spacing: -.01em; }
-.byline { font: 400 14px var(--sans); color: rgba(243, 241, 236, .55); text-decoration: none; }
-.byline:hover { color: #f3f1ec; }
-.film { margin: 0 auto; width: 100%; max-width: var(--w); }
-.film video { display: block; width: 100%; aspect-ratio: 16 / 9; object-fit: cover; border-radius: 10px; background: #141726; }
-.film figcaption { font: 400 13px var(--sans); color: rgba(243, 241, 236, .45); margin-top: 12px; }
-.ask { width: 100%; max-width: var(--w); margin: 28px auto 0; display: flex; justify-content: space-between; align-items: flex-end; gap: 32px; flex-wrap: wrap; }
-#landing h1 { font: 500 clamp(32px, 3.8vw, 56px)/1.02 var(--sans); letter-spacing: -.035em; margin: 0; max-width: 11em; }
-.askr { display: flex; align-items: center; gap: 22px; }
-.askr p { margin: 0; font: 400 14px/1.5 var(--sans); color: rgba(243, 241, 236, .55); }
-.lbtn { border: 0; cursor: pointer; background: #f3f1ec; color: #12301f; font: 500 16px var(--sans); padding: 16px 26px; border-radius: 999px;
-  transition: transform .2s, background .2s; white-space: nowrap; }
-.lbtn:hover { background: #fff; transform: translateY(-1px); }
+/* landing: the film fills the screen, the words sit on it */
+#landing { position: relative; min-height: 100vh; min-height: 100svh; overflow: hidden; background: #12301f; color: #f3f1ec; font-family: var(--sans);
+  display: flex; flex-direction: column; justify-content: space-between; --pad: clamp(20px, 4.5vw, 64px); }
+#landing .bg { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 50% 50%; background: #12301f; }
+#landing .shade { position: absolute; inset: 0; pointer-events: none;
+  background: linear-gradient(180deg, rgba(4, 12, 8, .5) 0%, rgba(4, 12, 8, 0) 22%, rgba(4, 12, 8, 0) 45%, rgba(4, 12, 8, .72) 100%),
+              linear-gradient(90deg, rgba(4, 12, 8, .35) 0%, rgba(4, 12, 8, 0) 55%); }
+.ltop { position: relative; z-index: 2; display: flex; justify-content: space-between; align-items: center; padding: 22px var(--pad); }
+.ltop nav { display: flex; align-items: center; gap: 22px; }
+.wordmark { font: 600 18px/1 var(--sans); letter-spacing: -.02em; }
+.byline { font: 400 14px var(--sans); color: rgba(243, 241, 236, .75); text-decoration: none; }
+.byline:hover { color: #fff; }
+.pill { border: 0; cursor: pointer; background: #f3f1ec; color: #12301f; font: 500 14px var(--sans); padding: 11px 18px; border-radius: 999px; transition: background .2s; }
+.pill:hover { background: #fff; }
+.hero { position: relative; z-index: 2; display: flex; justify-content: space-between; align-items: flex-end; gap: 32px; padding: 0 var(--pad) clamp(28px, 5vh, 56px); }
+#landing h1 { font: 500 clamp(40px, 6.2vw, 96px)/.98 var(--sans); letter-spacing: -.045em; margin: 0; text-shadow: 0 2px 30px rgba(0, 0, 0, .25); }
+.cta { flex: none; display: flex; align-items: center; gap: 14px; width: 330px; text-align: left; cursor: pointer; color: #f3f1ec; font-family: var(--sans);
+  padding: 14px 18px 14px 14px; border-radius: 16px; border: 1px solid rgba(255, 255, 255, .18); background: rgba(18, 48, 31, .45);
+  backdrop-filter: blur(14px) saturate(1.2); -webkit-backdrop-filter: blur(14px) saturate(1.2); transition: background .2s, transform .2s; }
+.cta:hover { background: rgba(18, 48, 31, .65); transform: translateY(-2px); }
+.cta-ic { flex: none; display: grid; place-items: center; width: 46px; height: 46px; border-radius: 12px; background: #f3f1ec; color: #12301f; }
+.cta-t { display: flex; flex-direction: column; gap: 4px; }
+.cta-t strong { font-weight: 500; font-size: 16px; display: flex; justify-content: space-between; }
+.cta-t i { font-style: normal; opacity: .7; }
+.cta-t small { font-size: 13px; line-height: 1.4; color: rgba(243, 241, 236, .72); }
+@media (max-width: 760px) {
+  .ltop .byline { display: none; }
+  .hero { flex-direction: column; align-items: stretch; gap: 22px; }
+  #landing h1 { font-size: clamp(38px, 11vw, 52px); }
+  #landing h1 br { display: none; }
+  .cta { width: 100%; }
+}
 
 /* email card: same quiet dark */
 #gate .card { background: #183a27; border: 1px solid rgba(255, 255, 255, .08); border-radius: 14px; }
@@ -45,14 +60,6 @@ input::placeholder, textarea::placeholder { color: rgba(255, 255, 255, .4); }
 #gate .btn.gold:hover { background: #fff; transform: none; }
 #gate .check input { accent-color: #f3f1ec; }
 #gate input:focus { border-color: rgba(243, 241, 236, .55); }
-
-@media (max-width: 760px) {
-  #landing { --w: 100%; padding-bottom: 32px; }
-  .film video { border-radius: 8px; }
-  .ask { margin-top: 28px; }
-  .askr { flex-direction: column; align-items: stretch; width: 100%; gap: 14px; }
-  .lbtn { width: 100%; padding: 17px; }
-}
 
 /* modals */
 .modal { position: fixed; inset: 0; z-index: 50; display: grid; place-items: center; padding: 16px; background: rgba(3, 5, 18, .7); backdrop-filter: blur(6px); }
@@ -141,16 +148,3 @@ input::placeholder, textarea::placeholder { color: rgba(255, 255, 255, .4); }
 .devrow span { font-size: 12px; opacity: .55; }
 .devrow:hover { opacity: .85; }
 .devwa { display: block; margin-top: 14px; text-align: center; padding: 13px; border-radius: 999px; background: #f3f1ec; color: #12301f; text-decoration: none; font-weight: 500; font-size: 15px; }
-
-/* desktop: the film runs edge to edge (80vh), the header floats over it, the ask sits underneath */
-@media (min-width: 761px) {
-  #landing { position: relative; padding: 0 0 56px; }
-  #landing .ltop { position: absolute; top: 0; left: 0; right: 0; z-index: 2; padding: 26px clamp(24px, 5vw, 72px) 60px;
-    background: linear-gradient(180deg, rgba(5, 8, 20, .55), rgba(5, 8, 20, 0)); }
-  #landing .film { position: relative; max-width: none; margin: 0; }
-  #landing .film video { height: 80vh; aspect-ratio: auto; border-radius: 0; }
-  #landing .film::after { content: ''; position: absolute; left: 0; right: 0; bottom: 0; height: 120px; pointer-events: none;
-    background: linear-gradient(0deg, rgba(5, 8, 20, .5), rgba(5, 8, 20, 0)); }
-  #landing .film figcaption { position: absolute; left: clamp(24px, 5vw, 72px); bottom: 18px; z-index: 1; margin: 0; color: rgba(243, 241, 236, .75); }
-  #landing .ask { max-width: none; margin: 44px 0 0; padding: 0 clamp(24px, 5vw, 72px); }
-}

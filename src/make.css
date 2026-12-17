@@ -22,8 +22,9 @@ input::placeholder, textarea::placeholder { color: rgba(255, 255, 255, .4); }
 
 /* landing: the film fills the screen, the words sit on it */
 #landing { position: relative; min-height: 100vh; min-height: 100svh; overflow: hidden; background: #12301f; color: #f3f1ec; font-family: var(--sans);
-  display: flex; flex-direction: column; justify-content: space-between; --pad: clamp(20px, 4.5vw, 64px); }
+  display: flex; flex-direction: column; justify-content: flex-start; --pad: clamp(20px, 4.5vw, 64px); }
 #landing .bg { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 50% 50%; background: #12301f; }
+#landing picture { display: contents; }   /* the fallback still is a backdrop, not part of the layout */
 #landing .vid { opacity: 0; transition: opacity .8s ease; }
 #landing .vid.on { opacity: 1; }
 #landing .vid::-webkit-media-controls, #landing .vid::-webkit-media-controls-start-playback-button { display: none !important; -webkit-appearance: none; }
@@ -37,7 +38,7 @@ input::placeholder, textarea::placeholder { color: rgba(255, 255, 255, .4); }
 .byline:hover { color: #fff; }
 .pill { border: 0; cursor: pointer; background: #f3f1ec; color: #12301f; font: 500 14px var(--sans); padding: 11px 18px; border-radius: 999px; transition: background .2s; }
 .pill:hover { background: #fff; }
-.hero { position: relative; z-index: 2; display: flex; justify-content: space-between; align-items: flex-end; gap: 32px; padding: 0 var(--pad) clamp(28px, 5vh, 56px); }
+.hero { margin-top: auto; position: relative; z-index: 2; display: flex; justify-content: space-between; align-items: flex-end; gap: 32px; padding: 0 var(--pad) clamp(28px, 5vh, 56px); }
 #landing h1 { font: 500 clamp(40px, 6.2vw, 96px)/.98 var(--sans); letter-spacing: -.045em; margin: 0; text-shadow: 0 2px 30px rgba(0, 0, 0, .25); }
 .cta { flex: none; display: flex; align-items: center; gap: 14px; width: 330px; text-align: left; cursor: pointer; color: #f3f1ec; font-family: var(--sans);
   padding: 14px 18px 14px 14px; border-radius: 16px; border: 1px solid rgba(255, 255, 255, .18); background: rgba(18, 48, 31, .45);

@@ -61,7 +61,7 @@ const IDEAS = {
 };
 function buildShouts() {
   $('#shouts').innerHTML = STOP_NAMES.map((n, i) => `
-    <div class="shout" data-i="${i}">
+    <div class="shout${i === 0 ? ' on' : ''}" data-i="${i}">
       <div class="stop"><b>Stop ${i + 1} · ${n}</b></div>
       <div class="chips">${Object.keys(IDEAS).map(k => `<button type="button" class="chip" data-idea="${k}">${k}</button>`).join('')}</div>
       <input data-s="title" maxlength="60" placeholder="Title (e.g. Shout-out to Mum!)" />
@@ -76,10 +76,63 @@ function fill() {
 let opened = false;
 function openEditor() {
   $('#landing').hidden = true; $('#editor').hidden = false;
-  if (!opened) { opened = true; buildShouts(); fill(); track('editor_open', { returning: !!load(K.pub) }); }
+  if (!opened) { opened = true; buildShouts(); fill(); track('editor_open', { returning: !!load(K.pub) }); goStep(0, true); showShout(0); }
   const pub = load(K.pub); if (pub) { $('#publish').textContent = 'Update my village 🎁'; $('#pubNote').textContent = 'Changes go live on the same link.'; }
 }
-if (QS.has('edit') && lead) openEditor();
+if (QS.has('edit') && lead) queueMicrotask(openEditor);   // after the wizard below is set up
+
+// ------------------------------------------------------------ the card wizard
+const cards = $$('.wcard'), stepLis = $$('#stepper li');
+let step = 0, shoutAt = 0;
+const filled = i => i === 0 ? !!(draft.to.trim() && draft.from.trim())
+  : i === 1 ? draft.photos.length > 0
+  : i === 2 ? draft.shoutouts.some(s => ((s.title || '') + (s.text || '')).trim())
+  : i === 3 ? !!draft.voice
+  : !!((draft.title || '') + (draft.message || '')).trim();
+function goStep(n, quiet) {
+  step = Math.max(0, Math.min(cards.length - 1, n));
+  cards.forEach((c, k) => c.dataset.pos = k < step ? 'past' : k === step ? 'now' : k - step <= 2 ? String(k - step) : 'far');
+  stepLis.forEach((li, k) => { li.classList.toggle('now', k === step); li.classList.toggle('done', k < step || (k !== step && filled(k))); });
+  const left = cards.length - step - 1;
+  $('#stepsLeft').textContent = left ? `Step ${step + 1} of ${cards.length} · ${left} ${left === 1 ? 'step' : 'steps'} left` : 'Last step. Almost there!';
+  refreshSkip(); fitDeck();
+  post({ type: 'goto', stop: step === 2 ? shoutAt : +cards[step].dataset.goto });
+  if (quiet) return;
+  $('#editor .wiz').scrollTo({ top: 0, behavior: 'smooth' }); track('editor_step', { step: step + 1 });
+  if (matchMedia('(hover: hover)').matches) setTimeout(() => cards[step].querySelector('input:not([type=file]), textarea')?.focus({ preventScroll: true }), 450);
+}
+// cards waiting behind take the front card's height, so the deck reads as a neat stack
+const fitDeck = () => $('#stage').style.setProperty('--h', cards[step].offsetHeight + 'px');
+new ResizeObserver(fitDeck).observe($('#stage'));
+cards.forEach(c => new ResizeObserver(() => { if (c.dataset.pos === 'now') fitDeck(); }).observe(c));
+function refreshSkip() {
+  cards.forEach((c, k) => { const b = c.querySelector('.next[data-skip]'); if (!b) return; const empty = !filled(k); b.textContent = empty ? 'Skip' : 'Next'; b.classList.toggle('skip', empty); });
+  stepLis.forEach((li, k) => li.classList.toggle('done', k < step || (k !== step && filled(k))));
+}
+function nextStep() {
+  if (step === 0 && !filled(0)) {
+    const c = cards[0]; c.classList.remove('shake'); void c.offsetWidth; c.classList.add('shake');
+    (draft.to.trim() ? c.querySelector('[data-f=from]') : c.querySelector('[data-f=to]')).focus(); return;
+  }
+  goStep(step + 1);
+}
+$('#stage').addEventListener('click', e => { if (e.target.closest('.next')) nextStep(); else if (e.target.closest('.back')) goStep(step - 1); });
+$('#stepper').addEventListener('click', e => { const b = e.target.closest('[data-jump]'); if (b) goStep(+b.dataset.jump); });
+$('#stage').addEventListener('keydown', e => {
+  if (e.key !== 'Enter' || e.target.tagName !== 'INPUT' || e.target.type === 'file') return;
+  e.preventDefault(); const ins = [...cards[step].querySelectorAll('input[data-f]')], k = ins.indexOf(e.target);
+  if (k > -1 && k < ins.length - 1) ins[k + 1].focus(); else if (step < cards.length - 1) nextStep();
+});
+// messages: one stop at a time
+function showShout(i) {
+  shoutAt = Math.max(0, Math.min(STOP_NAMES.length - 1, i));
+  $$('.shout').forEach(c => c.classList.toggle('on', +c.dataset.i === shoutAt));
+  $('#shWhere').textContent = `Stop ${shoutAt + 1} of ${STOP_NAMES.length} · ${STOP_NAMES[shoutAt]}`;
+  $('#shPrev').disabled = shoutAt === 0; $('#shNext').disabled = shoutAt === STOP_NAMES.length - 1;
+  if (step === 2) post({ type: 'goto', stop: shoutAt });
+}
+$('#shPrev').onclick = () => showShout(shoutAt - 1);
+$('#shNext').onclick = () => showShout(shoutAt + 1);
 
 // typing → save draft + update preview
 let saveT;
@@ -91,6 +144,7 @@ document.addEventListener('input', e => {
   changed();
 });
 function changed() {
+  refreshSkip();
   $('#saved').textContent = 'Saving…'; clearTimeout(saveT);
   saveT = setTimeout(() => { try { save(K.draft, draft); $('#saved').textContent = 'Draft saved'; } catch { $('#saved').textContent = 'Draft too big to save locally'; } }, 400);
   sendPreview();
@@ -195,7 +249,7 @@ $('#voiceRm').onclick = () => { draft.voice = ''; $('#voicePlay').removeAttribut
 
 // ------------------------------------------------------------ publish + share
 $('#publish').onclick = async () => {
-  if (!draft.to.trim() || !draft.from.trim()) { toast('Tell us who it\'s for and who it\'s from first 🙂'); document.querySelector('[data-f=to]').focus(); return; }
+  if (!draft.to.trim() || !draft.from.trim()) { toast('Tell us who it\'s for and who it\'s from first 🙂'); goStep(0); return; }
   if (!lead) return openGate();
   const btn = $('#publish'); btn.disabled = true;
   try {

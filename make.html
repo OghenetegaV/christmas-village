@@ -57,56 +57,73 @@
 
   <!-- ============ editor ============ -->
   <section id="editor" hidden>
-    <aside class="panel">
+    <aside class="panel wiz">
       <header class="phead">
-        <span class="logo">Your village</span>
+        <span class="logo">Hollybrook</span>
         <span class="saved" id="saved">Draft saved</span>
       </header>
 
-      <details open data-goto="0" class="step">
-        <summary><span>1</span> Who is it for?</summary>
-        <div class="grid2">
-          <label>To<input data-f="to" maxlength="30" placeholder="Mum, Tobi, The Okafors…" /></label>
-          <label>From<input data-f="from" maxlength="30" placeholder="Your name" /></label>
-        </div>
-      </details>
+      <ol class="stepper" id="stepper" aria-label="Steps">
+        <li><button type="button" data-jump="0"><i>1</i><span>Who</span></button></li>
+        <li><button type="button" data-jump="1"><i>2</i><span>Photos</span></button></li>
+        <li><button type="button" data-jump="2"><i>3</i><span>Messages</span></button></li>
+        <li><button type="button" data-jump="3"><i>4</i><span>Voice</span></button></li>
+        <li><button type="button" data-jump="4"><i>5</i><span>Greeting</span></button></li>
+      </ol>
+      <p class="left" id="stepsLeft">5 quick steps</p>
 
-      <details open class="step">
-        <summary><span>2</span> Shout-outs, prayers &amp; wishes</summary>
-        <p class="muted">Each one appears at a stop in the village. Leave any blank and we'll fill it with something warm.</p>
-        <div id="shouts"></div>
-      </details>
+      <div class="stage" id="stage">
+        <article class="wcard" data-goto="0">
+          <h2>Who is this village for?</h2>
+          <p class="muted">Their name shows up all over the village.</p>
+          <label>For<input data-f="to" maxlength="30" placeholder="Mum, Tobi, The Okafors…" enterkeyhint="next" /></label>
+          <label>From<input data-f="from" maxlength="30" placeholder="Your name" enterkeyhint="next" /></label>
+          <footer><span></span><button type="button" class="next">Next</button></footer>
+        </article>
 
-      <details open data-goto="3" class="step">
-        <summary><span>3</span> Favourite photos from this year</summary>
-        <p class="muted">Up to 8. They hang on the giant tree as ornaments, and in frames along the market.</p>
-        <label class="drop" id="drop"><input type="file" id="files" accept="image/*" multiple hidden /><b>+ Add photos</b><small>or drag them here</small></label>
-        <div id="thumbs"></div>
-      </details>
+        <article class="wcard" data-goto="3">
+          <h2>Add a few favourite photos</h2>
+          <p class="muted">Up to 8. They hang on the big tree and in the market frames.</p>
+          <label class="drop" id="drop"><input type="file" id="files" accept="image/*" multiple hidden /><b>+ Add photos</b><small>or drag them here</small></label>
+          <div id="thumbs"></div>
+          <footer><button type="button" class="back">Back</button><button type="button" class="next" data-skip>Next</button></footer>
+        </article>
 
-      <details open data-goto="10" class="step">
-        <summary><span>4</span> A voice message <em class="opt">optional</em></summary>
-        <p class="muted">Say it in your own voice. It plays at the end of the village, with the Christmas music softly underneath. Up to 60 seconds.</p>
-        <div class="voice" id="voice">
-          <button type="button" class="rec" id="recBtn"><i></i><span>Record</span></button>
-          <span class="rectime" id="recTime">0:00 / 1:00</span>
-          <label class="upl">or upload a file<input type="file" id="voiceFile" accept="audio/*" hidden /></label>
-        </div>
-        <div class="voicedone" id="voiceDone" hidden>
-          <audio id="voicePlay" controls preload="metadata"></audio>
-          <button type="button" class="linkbtn" id="voiceRm">Remove</button>
-        </div>
-      </details>
+        <article class="wcard" data-goto="0">
+          <h2>Leave little messages along the way</h2>
+          <p class="muted">Each stop in the village can say something. Skip any you like, we'll fill it with something warm.</p>
+          <div class="shoutnav">
+            <button type="button" class="arrow" id="shPrev" aria-label="Previous stop">‹</button>
+            <span id="shWhere">Stop 1 of 10</span>
+            <button type="button" class="arrow" id="shNext" aria-label="Next stop">›</button>
+          </div>
+          <div id="shouts"></div>
+          <footer><button type="button" class="back">Back</button><button type="button" class="next" data-skip>Next</button></footer>
+        </article>
 
-      <details open data-goto="10" class="step">
-        <summary><span>5</span> Your final message</summary>
-        <label>Big greeting (optional)<input data-f="title" maxlength="60" placeholder="Merry Christmas, Mum." /></label>
-        <label>Message<textarea data-f="message" maxlength="400" rows="4" placeholder="I hope this year brings you everything you've been praying for…"></textarea></label>
-      </details>
+        <article class="wcard" data-goto="10">
+          <h2>Say it in your own voice?</h2>
+          <p class="muted">Optional. It plays at the end with the Christmas music softly underneath. Up to 60 seconds.</p>
+          <div class="voice" id="voice">
+            <button type="button" class="rec" id="recBtn"><i></i><span>Record</span></button>
+            <span class="rectime" id="recTime">0:00 / 1:00</span>
+            <label class="upl">or upload a file<input type="file" id="voiceFile" accept="audio/*" hidden /></label>
+          </div>
+          <div class="voicedone" id="voiceDone" hidden>
+            <audio id="voicePlay" controls preload="metadata"></audio>
+            <button type="button" class="linkbtn" id="voiceRm">Remove</button>
+          </div>
+          <footer><button type="button" class="back">Back</button><button type="button" class="next" data-skip>Next</button></footer>
+        </article>
 
-      <div class="publishbar">
-        <button class="btn gold big" id="publish">Publish my village 🎁</button>
-        <p class="muted tiny" id="pubNote">You'll get a link to send on WhatsApp.</p>
+        <article class="wcard" data-goto="10">
+          <h2>Your last words</h2>
+          <p class="muted">This is the big greeting at the end of the village.</p>
+          <label>Greeting<input data-f="title" maxlength="60" placeholder="Merry Christmas, Mum." /></label>
+          <label>Message<textarea data-f="message" maxlength="400" rows="4" placeholder="I hope this year brings you everything you've been praying for…"></textarea></label>
+          <footer class="last"><button type="button" class="back">Back</button><button class="pub" id="publish">Publish my village 🎁</button></footer>
+          <p class="muted tiny" id="pubNote">You'll get a link to send on WhatsApp.</p>
+        </article>
       </div>
     </aside>
 

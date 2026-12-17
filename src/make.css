@@ -151,3 +151,102 @@ input::placeholder, textarea::placeholder { color: rgba(255, 255, 255, .4); }
 .devrow span { font-size: 12px; opacity: .55; }
 .devrow:hover { opacity: .85; }
 .devwa { display: block; margin-top: 14px; text-align: center; padding: 13px; border-radius: 999px; background: #f3f1ec; color: #12301f; text-decoration: none; font-weight: 500; font-size: 15px; }
+
+/* ============ editor: light, one question at a time, cards in 3D ============ */
+#editor { --cream: #fbf6ee; --card: #fffdf9; --edge: #ece2d1; --pine: #1f5135; --pine-d: #163d27; --berry: #c0392b; --text: #24302a; --soft: #6c7468;
+  grid-template-columns: minmax(380px, 1fr) minmax(420px, 46%); background: var(--cream); color: var(--text); }
+#editor .wiz { position: relative; display: flex; flex-direction: column; overflow-y: auto; overflow-x: hidden; padding: 0 clamp(18px, 4vw, 56px) 40px; border: 0;
+  background:
+    radial-gradient(circle at 12% 8%, rgba(192, 57, 43, .07), transparent 30%),
+    radial-gradient(circle at 90% 85%, rgba(31, 81, 53, .08), transparent 34%), var(--cream); }
+#editor .phead { position: static; background: none; padding: 22px 0 18px; }
+#editor .logo { font: 600 17px var(--sans); letter-spacing: -.01em; color: var(--pine); }
+#editor .saved { color: var(--soft); opacity: 1; }
+
+/* steps: what's done, where you are, what's left */
+.stepper { list-style: none; display: flex; gap: 6px; margin: 4px 0 8px; padding: 0; }
+.stepper li { flex: 1; position: relative; }
+.stepper li::before { content: ''; display: block; height: 4px; border-radius: 4px; background: #e6dccb; transition: background .4s; }
+.stepper li.done::before, .stepper li.now::before { background: var(--pine); }
+.stepper li.now::before { background: linear-gradient(90deg, var(--pine) 50%, #e6dccb 50%); background-size: 200% 100%; background-position: 50% 0; animation: fillin .6s ease forwards; }
+@keyframes fillin { from { background-position: 100% 0; } to { background-position: 0 0; } }
+.stepper button { display: flex; align-items: center; gap: 6px; width: 100%; padding: 10px 0 0; border: 0; background: none; cursor: pointer; color: var(--soft); font: 500 12.5px var(--sans); text-align: left; }
+.stepper i { font-style: normal; display: grid; place-items: center; width: 20px; height: 20px; border-radius: 50%; border: 1.5px solid #d9cdb8; font-size: 11px; flex: none; }
+.stepper li.done i { background: var(--pine); border-color: var(--pine); color: #fff; font-size: 0; }
+.stepper li.done i::after { content: '✓'; font-size: 11px; }
+.stepper li.now button { color: var(--pine); }
+.stepper li.now i { border-color: var(--pine); color: var(--pine); }
+.left { margin: 6px 0 26px; font-size: 13px; color: var(--soft); }
+
+/* the deck */
+.stage { display: grid; perspective: 1400px; perspective-origin: 50% 20%; padding-bottom: 90px; }
+.wcard { grid-area: 1 / 1; align-self: start; background: var(--card); border: 1px solid var(--edge); border-radius: 22px; padding: clamp(22px, 3.4vw, 34px);
+  box-shadow: 0 1px 0 #fff inset, 0 18px 40px -18px rgba(60, 40, 10, .28), 0 2px 6px rgba(60, 40, 10, .06);
+  transform-origin: 50% 100%; transition: transform .7s cubic-bezier(.2, .8, .2, 1), opacity .5s ease, filter .5s; will-change: transform; backface-visibility: hidden; }
+.wcard[data-pos="now"] { transform: translate3d(0, 0, 0) rotateX(0); opacity: 1; z-index: 5; }
+.wcard[data-pos="1"] { transform: translate3d(0, 46px, -60px) rotateX(3deg); opacity: 1; z-index: 4; background: #f7f0e3; pointer-events: none; }
+.wcard[data-pos="2"] { transform: translate3d(0, 86px, -120px) rotateX(5deg); opacity: .85; z-index: 3; background: #f1e8d8; pointer-events: none; }
+.wcard[data-pos="far"] { transform: translate3d(0, 50px, -200px) rotateX(8deg); opacity: 0; z-index: 2; pointer-events: none; }
+.wcard[data-pos="past"] { transform: translate3d(0, -40px, 160px) rotateX(-58deg); opacity: 0; z-index: 6; pointer-events: none; }
+.wcard[data-pos="1"] > *, .wcard[data-pos="2"] > *, .wcard[data-pos="far"] > * { visibility: hidden; }
+.wcard[data-pos="1"], .wcard[data-pos="2"], .wcard[data-pos="far"] { height: var(--h, auto); overflow: hidden; }
+.wcard.shake { animation: shake .45s; }
+@keyframes shake { 20%, 60% { transform: translateX(-7px); } 40%, 80% { transform: translateX(7px); } }
+
+.wcard h2 { font: 600 clamp(24px, 2.6vw, 30px)/1.15 var(--sans); letter-spacing: -.025em; color: #1d2a22; margin: 0 0 8px; }
+.wcard .muted { color: var(--soft); opacity: 1; margin: 0 0 22px; font-size: 15px; }
+#editor label { color: var(--text); font: 500 13px var(--sans); letter-spacing: 0; opacity: 1; margin-bottom: 14px; }
+#editor input, #editor textarea { background: #fff; border: 1.5px solid var(--edge); color: var(--text); border-radius: 14px; padding: 14px 16px; font-size: 16px; }
+#editor input:focus, #editor textarea:focus { border-color: var(--pine); background: #fff; box-shadow: 0 0 0 4px rgba(31, 81, 53, .1); }
+#editor input::placeholder, #editor textarea::placeholder { color: #a8a294; }
+
+.wcard footer { display: flex; justify-content: space-between; align-items: center; gap: 12px; margin-top: 22px; }
+.wcard .next, .wcard .pub { border: 0; cursor: pointer; background: var(--pine); color: #fff; font: 500 16px var(--sans); padding: 15px 30px; border-radius: 999px;
+  box-shadow: 0 8px 18px -8px rgba(31, 81, 53, .7); transition: transform .2s, background .2s; }
+.wcard .next:hover, .wcard .pub:hover { background: var(--pine-d); transform: translateY(-1px); }
+.wcard .next.skip { background: #efe7d9; color: var(--text); box-shadow: none; }
+.wcard .pub { background: var(--berry); box-shadow: 0 8px 18px -8px rgba(192, 57, 43, .7); }
+.wcard .pub:hover { background: #a73024; }
+.wcard .back { border: 0; background: none; cursor: pointer; color: var(--soft); font: 500 15px var(--sans); padding: 10px 4px; }
+.wcard .back:hover { color: var(--text); }
+#pubNote { margin: 12px 0 0; text-align: right; }
+
+/* photos */
+#editor .drop { border: 2px dashed #d8cbb3; background: #fffaf2; color: var(--pine); border-radius: 18px; padding: 30px 20px; margin: 0; }
+#editor .drop b { font-size: 16px; } #editor .drop small { color: var(--soft); opacity: 1; }
+#editor .drop.over { background: #f3f8f2; border-color: var(--pine); }
+#editor .thumb { border-color: #fff; box-shadow: 0 0 0 2px var(--berry), 0 4px 10px rgba(0, 0, 0, .12); }
+
+/* messages: one stop at a time */
+.shoutnav { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin: 0 0 12px; padding: 10px 12px; border-radius: 14px; background: #f6efe2; }
+.shoutnav span { font: 600 14px var(--sans); color: var(--pine); text-align: center; }
+.shoutnav .arrow { width: 36px; height: 36px; border-radius: 50%; border: 1px solid var(--edge); background: #fff; color: var(--pine); font-size: 20px; line-height: 1; cursor: pointer; }
+.shoutnav .arrow:disabled { opacity: .35; cursor: default; }
+#editor .shout { display: none; border: 0; padding: 0; }
+#editor .shout.on { display: block; animation: slidein .35s ease; }
+@keyframes slidein { from { opacity: 0; transform: translateX(14px); } }
+#editor .shout .stop { display: none; }
+#editor .chip { border: 1px solid var(--edge); background: #fff; color: var(--text); opacity: 1; padding: 7px 12px; font-size: 13px; }
+#editor .chip:hover { border-color: var(--berry); color: var(--berry); }
+
+/* voice */
+#editor .rec { background: #fff; border: 1.5px solid var(--edge); color: var(--text); padding: 13px 20px 13px 16px; font-size: 15px; }
+#editor .rec.on { border-color: #e5484d; background: #fdeeee; }
+#editor .rectime { color: var(--soft); opacity: 1; }
+#editor .upl, #editor .linkbtn { color: var(--soft); opacity: 1; }
+
+/* preview side */
+#editor .previewwrap { background: #f1e9db; padding: 18px 18px 18px 0; }
+#editor .pv-head { color: var(--soft); padding: 4px 6px 12px; }
+#editor #preview { border-radius: 20px; box-shadow: 0 20px 50px -20px rgba(40, 30, 10, .45); background: #0b1030; }
+
+@media (max-width: 860px) {
+  #editor { display: block; }
+  #editor .wiz { min-height: 100vh; min-height: 100svh; padding-bottom: 110px; }
+  .stepper span { display: none; }
+  .stepper button { justify-content: center; }
+  #editor .previewwrap { padding: 0; }
+  #editor #preview { border-radius: 0; }
+  #editor .mobile-toggle { background: var(--pine); border: 0; color: #fff; bottom: 22px; box-shadow: 0 10px 24px -8px rgba(31, 81, 53, .8); }
+}
+@media (prefers-reduced-motion: reduce) { .wcard { transition: opacity .3s; } }

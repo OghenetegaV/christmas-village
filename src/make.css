@@ -277,3 +277,7 @@ input::placeholder, textarea::placeholder { color: rgba(255, 255, 255, .4); }
 
 /* no glow on form buttons */
 #editor .wcard .next, #editor .wcard .pub, #editor .mobile-toggle, #share .sharebtns .wa, #share #copy, #gate .btn.gold { box-shadow: none; }
+
+/* publish matches the other main buttons: pine green, not red */
+#editor .wcard .pub { background: var(--pine); }
+#editor .wcard .pub:hover { background: var(--pine-d); }

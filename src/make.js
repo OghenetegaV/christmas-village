@@ -171,7 +171,7 @@ let previewReady = false, pvT;
 addEventListener('message', e => { if (e.origin === location.origin && e.data?.type === 'preview-ready') { previewReady = true; sendPreview(true); } });
 function post(m) { if (previewReady) frame.contentWindow.postMessage(m, location.origin); }
 function sendPreview(now) { clearTimeout(pvT); pvT = setTimeout(() => post({ type: 'draft', data: draft }), now ? 0 : 250); }
-$('#pvToggle').onclick = () => { const w = $('.previewwrap'); w.classList.toggle('open'); $('#pvToggle').textContent = w.classList.contains('open') ? '✏️ Edit' : '👀 Preview'; };
+$('#pvToggle').onclick = () => { const w = $('.previewwrap'); w.classList.toggle('open'); $('#pvToggle').textContent = w.classList.contains('open') ? 'Edit' : 'Preview'; };
 
 // ------------------------------------------------------------ photos
 const drop = $('#drop');

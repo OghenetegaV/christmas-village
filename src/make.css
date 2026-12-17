@@ -274,3 +274,6 @@ input::placeholder, textarea::placeholder { color: rgba(255, 255, 255, .4); }
 #share .sharebtns .ghost { background: #fff; border: 1.5px solid #ece2d1; color: #24302a; backdrop-filter: none; }
 #share .sharebtns .ghost:hover { border-color: #1f5135; color: #1f5135; }
 #share .tiny { margin: 6px 0 0; }
+
+/* no glow on form buttons */
+#editor .wcard .next, #editor .wcard .pub, #editor .mobile-toggle, #share .sharebtns .wa, #share #copy, #gate .btn.gold { box-shadow: none; }

@@ -165,7 +165,7 @@ function setVoiceSrc(src) { if (!src) { voice.pause(); voice.removeAttribute('sr
 function voiceUI() { const b = $('#voiceBtn'); if (!b) return; b.querySelector('.vi').textContent = voice.paused ? '▶' : '❚❚'; b.classList.toggle('playing', !voice.paused); }
 function playVoice(via) {
   if (!voice.src) return;
-  if (!audio.started) { audio.start(); setSoundIcon(); }
+  if (!audio.running) { audio.unlock(); setTimeout(setSoundIcon, 300); }
   voice.currentTime = voice.ended ? 0 : voice.currentTime;
   voice.play().then(() => { audio.duck(true); voiceUI(); track('voice_play', { via }); }).catch(() => voiceUI());
 }
@@ -262,19 +262,23 @@ window.__goto = q => { scrollToP(+q, true); p = pView = +q; };
 
 const audio = createAudio();
 const soundBtn = $('#sound');
-function setSoundIcon() { const off = !audio.started || audio.muted; soundBtn.textContent = off ? '🔇' : '🔊'; soundBtn.setAttribute('aria-label', off ? 'Turn sound on' : 'Mute sound'); if (!off) soundBtn.classList.remove('nudge'); }
+function setSoundIcon() { const off = !audio.running || audio.muted; soundBtn.textContent = off ? '🔇' : '🔊'; soundBtn.setAttribute('aria-label', off ? 'Turn sound on' : 'Mute sound'); if (!off) soundBtn.classList.remove('nudge'); }
 setSoundIcon();
-soundBtn.onclick = () => { audio.started ? audio.toggle() : audio.start(); setSoundIcon(); track('sound_toggle', { state: audio.muted ? 'off' : 'on' }); };
-// any first interaction also starts the music (browsers block sound before a click)
-if (!PREVIEW) ['pointerdown', 'keydown', 'touchstart'].forEach(ev => addEventListener(ev, e => {
-  if (!audio.started && !e.target.closest?.('#sound')) { audio.start(); setSoundIcon(); track('sound_autostart', { via: ev }); }
-  $('#sound').classList.remove('nudge');
-}, { once: true }));
+audio.onchange = setSoundIcon;
+soundBtn.onclick = () => { audio.toggle(); setSoundIcon(); setTimeout(setSoundIcon, 300); track('sound_toggle', { state: audio.muted ? 'off' : 'on' }); };
+// The music tries to start as soon as the village opens. Browsers may hold it until the visitor's first real
+// tap, click or key press (touchstart and scrolling don't count), so every such gesture wakes it until it plays.
+const WAKE = ['pointerup', 'touchend', 'click', 'keydown', 'mousedown'];
+function wake(e) {
+  if (audio.running) return WAKE.forEach(ev => removeEventListener(ev, wake, true));
+  if (e.target.closest?.('#sound')) return;          // the sound button handles itself
+  audio.unlock(); setTimeout(() => { setSoundIcon(); if (audio.running) { track('sound_autostart', { via: e.type }); WAKE.forEach(ev => removeEventListener(ev, wake, true)); } }, 200);
+}
+if (!PREVIEW) WAKE.forEach(ev => addEventListener(ev, wake, true));
 let enteredAt = 0;
 function enter(method = 'button') {
   if (!enteredAt) { enteredAt = performance.now(); track('enter_village', { method, wait_ms: Math.round(enteredAt - T0) }); }
-  if (method === 'auto') $('#sound').classList.add('nudge');   // sound needs a tap first; the button says so
-  else { audio.start(); setSoundIcon(); }
+  if (!PREVIEW) { audio.unlock(); setTimeout(() => { setSoundIcon(); if (!audio.running) $('#sound').classList.add('nudge'); }, 400); }
   $('#loader').classList.add('gone'); document.body.classList.remove('locked'); lenis.start();
   if (p < 0.02) setTimeout(() => scrollToP(STOPS[0][1]), 700);
 }
@@ -327,7 +331,7 @@ function trackProgress(cur, dt) {
     if (!seenStops.has(cur)) {
       seenStops.add(cur);
       track('stop_view', { stop_name: STOPS[cur][0], stop_index: cur + 1, stops_seen: seenStops.size, seconds_in: Math.round((performance.now() - enteredAt) / 1000) });
-      if (cur === STOPS.length - 1 && voice.src && !voiceAuto && audio.started && !audio.muted && !PREVIEW) { voiceAuto = true; setTimeout(() => playVoice('auto'), 1800); }
+      if (cur === STOPS.length - 1 && voice.src && !voiceAuto && audio.running && !audio.muted && !PREVIEW) { voiceAuto = true; setTimeout(() => playVoice('auto'), 1800); }
       if (cur === STOPS.length - 1) track('finale_reached', { seconds_in: Math.round((performance.now() - enteredAt) / 1000), stops_seen: seenStops.size });
     }
   }

@@ -87,10 +87,17 @@ export function createAudio() {
 
   return {
     get started() { return started; },
+    /** true once the browser actually lets sound out (it may hold a context suspended until a tap) */
+    get running() { return started && ctx.state === 'running'; },
+    onchange: null,
+    /** start, or wake a context the browser created suspended; safe to call on every tap */
+    unlock() { if (!started) this.start(); else if (ctx.state !== 'running') ctx.resume().catch(() => {}); },
     get muted() { return muted; },
     start() {
       if (started) return; started = true;
       ctx = new (window.AudioContext || window.webkitAudioContext)();
+      ctx.onstatechange = () => this.onchange && this.onchange();
+      if (ctx.state !== 'running') ctx.resume().catch(() => {});
       master = ctx.createGain(); master.gain.value = 0; master.connect(ctx.destination);
       const comp = ctx.createDynamicsCompressor(); comp.connect(master);
       const rv = reverb(), wet = ctx.createGain(); wet.gain.value = 0.5; rv.connect(wet).connect(comp);
@@ -101,7 +108,7 @@ export function createAudio() {
       master.gain.linearRampToValueAtTime(0.85, ctx.currentTime + 2.5);
     },
     toggle() {
-      if (!started) { this.start(); return false; }
+      if (!started || ctx.state !== 'running') { this.unlock(); if (muted) { muted = false; master.gain.setTargetAtTime(0.85, ctx.currentTime, 0.2); } return false; }
       muted = !muted; master.gain.cancelScheduledValues(ctx.currentTime);
       master.gain.setTargetAtTime(muted ? 0 : 0.85, ctx.currentTime, 0.2);
       return muted;

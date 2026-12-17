@@ -296,6 +296,10 @@ function loadSavedWishes() {
   });
 }
 const labels = [];
+// phones: the ornament opens the wish card
+const setWishOpen = on => { document.body.classList.toggle('wishopen', on); $('#wishfab').setAttribute('aria-expanded', on); if (on) { document.body.classList.add('wishseen'); setTimeout(() => $('#wishbar [name=wish]').focus(), 250); } };
+$('#wishfab').addEventListener('click', () => { setWishOpen(true); track('wish_open', { via: 'ornament' }); });
+$('#wishbar .wishx').addEventListener('click', () => setWishOpen(false));
 $('#wishbar').addEventListener('submit', e => {
   e.preventDefault();
   const f = new FormData(e.target), name = (f.get('name') || '').toString().trim() || 'A friend', wish = f.get('wish').toString().trim();
@@ -308,7 +312,7 @@ $('#wishbar').addEventListener('submit', e => {
   labels.push({ el, w, born: performance.now() });
   const saved = JSON.parse(localStorage.getItem('hollybrook-wishes') || '[]'); saved.push({ name, wish }); localStorage.setItem('hollybrook-wishes', JSON.stringify(saved.slice(-30)));
   track('wish_sent', { has_name: name !== 'A friend', wish_length: wish.length, stop_name: STOPS[curStop]?.[0], wishes_this_visit: ++wishCount });
-  e.target.reset(); toast(`Your wish is floating over Hollybrook, ${escapeHtml(name)} ✨`);
+  e.target.reset(); document.body.classList.remove('wishopen'); $('#wishfab').setAttribute('aria-expanded', 'false'); toast(`Your wish is floating over Hollybrook, ${escapeHtml(name)} ✨`);
 });
 // ------------------------------------------------------------ analytics helpers
 let curStop = -1, stopTime = 0, wishCount = 0, fpsSum = 0, fpsN = 0, fpsSent = false;
@@ -426,6 +430,7 @@ function frame() {
   });
   $('#finale').classList.toggle('on', pView > 0.955);
   $('#wishbar').classList.toggle('hide', pView > 0.95 || pView < 0.05);
+  document.body.classList.toggle('nofab', pView > 0.95 || pView < 0.05);
   $('#journey .fill').style.width = (pView * 100).toFixed(2) + '%';
   $('#journey .badge').style.left = (pView * 100).toFixed(2) + '%';
   let cur = 0; STOPS.forEach(([, sp], i) => { if (pView >= sp - 0.03) cur = i; });

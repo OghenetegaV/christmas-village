@@ -28,15 +28,34 @@
       <h1>Victoria</h1>
       <p class="sub">Welcome to <em>Hollybrook</em>, the little village I built for you.</p>
       <div class="bar"><span id="loadbar"></span></div>
+      <p id="loadwish" class="loadwish" aria-live="polite"></p>
       <button id="enter" class="btn gold" disabled>Loading the village…</button>
       <p class="hint">Best with sound of your own carols 🎶 · scroll to explore</p>
     </div>
     <button id="skip" class="skip">Skip intro</button>
   </section>
+  <script>
+    // good wishes while the village loads (plain script so it starts before the 3D bundle arrives)
+    (function () {
+      var W = ['May your home be warm and your heart be light.', 'Wishing you rest, laughter and good food.', 'May 2027 bring you everything you prayed for.',
+        'Peace in your heart, joy in your home.', 'May every door you knock on open.', 'Good health to you and everyone you love.',
+        'May this Christmas feel like a hug.', 'Wishing you small joys every single day.', 'May your cup run over this season.',
+        'More love, less stress, all year long.', 'May the new year be kinder to you.', 'Wishing you calm mornings and cosy nights.',
+        'May you find what you have been looking for.', 'Here is to new beginnings and old friends.', 'May your wishes find their way home.'];
+      var el = document.getElementById('loadwish'), ld = document.getElementById('loader');
+      for (var i = W.length - 1; i > 0; i--) { var j = Math.floor(Math.random() * (i + 1)), t = W[i]; W[i] = W[j]; W[j] = t; }
+      var k = 0; el.textContent = W[0]; el.classList.add('in');
+      var id = setInterval(function () {
+        if (ld.classList.contains('gone')) return clearInterval(id);
+        el.classList.remove('in');
+        setTimeout(function () { k = (k + 1) % W.length; el.textContent = W[k]; el.classList.add('in'); }, 450);
+      }, 3200);
+    })();
+  </script>
 
   <!-- header -->
   <header id="nav">
-    <a class="brand" href="#" data-go="0"><span class="mono">V</span><span>Victoria<small>Designer · Developer</small></span></a>
+    <a class="brand" href="#" data-go="0"><span>Victoria<small>Developer</small></span></a>
     <nav>
       <a href="#" data-go="2">Village</a>
       <a href="#" data-go="4">Make a wish</a>
@@ -114,7 +133,25 @@
   </section>
 
   <!-- wish bar -->
+  <button type="button" id="wishfab" aria-label="Send a wish" aria-expanded="false">
+    <svg viewBox="0 0 64 76" width="58" height="69" aria-hidden="true">
+      <defs>
+        <radialGradient id="ornG" cx="38%" cy="34%" r="70%"><stop offset="0" stop-color="#ff6b6b"/><stop offset=".55" stop-color="#c8202f"/><stop offset="1" stop-color="#6e0d18"/></radialGradient>
+        <linearGradient id="capG" x1="0" x2="1"><stop offset="0" stop-color="#a77b25"/><stop offset=".5" stop-color="#f6d77e"/><stop offset="1" stop-color="#a77b25"/></linearGradient>
+      </defs>
+      <path d="M32 2c-4 0-6 3-6 6" fill="none" stroke="#e8c66a" stroke-width="2.2" stroke-linecap="round"/>
+      <rect x="25" y="8" width="14" height="9" rx="2" fill="url(#capG)"/>
+      <circle cx="32" cy="45" r="28" fill="url(#ornG)"/>
+      <path d="M5.5 40c8 5 45 5 53 0M5.5 50c8 5 45 5 53 0" fill="none" stroke="#f3c969" stroke-width="2.4" opacity=".95"/>
+      <circle cx="32" cy="45" r="0" />
+      <path d="M32 37l1.6 3.6 3.9.4-2.9 2.6.8 3.8-3.4-2-3.4 2 .8-3.8-2.9-2.6 3.9-.4z" fill="#fff4cf" opacity=".95" transform="translate(0 1)"/>
+      <ellipse cx="22" cy="31" rx="6" ry="4" fill="#fff" opacity=".35" transform="rotate(-30 22 31)"/>
+    </svg>
+    <span class="fabtip">Send a wish</span>
+  </button>
+
   <form id="wishbar" autocomplete="off">
+    <button type="button" class="wishx" aria-label="Close">&times;</button>
     <label><span>Your name</span><input name="name" maxlength="24" placeholder="e.g. Amaka" /></label>
     <label class="grow"><span>Your Christmas wish</span><input name="wish" maxlength="80" placeholder="Peace, good health and a big 2027…" required /></label>
     <button class="btn gold" type="submit">Send a wish ✦</button>
@@ -122,7 +159,14 @@
 
   <!-- journey bar -->
   <nav id="journey" aria-label="Journey through the village">
-    <div class="rail"><div class="fill"></div><div class="badge">🛷</div></div>
+    <div class="rail"><div class="fill"></div><div class="badge"><svg viewBox="0 0 64 44" width="54" height="37" aria-hidden="true">
+      <circle cx="30" cy="9" r="6" fill="#f2c9a0"/><path d="M23.5 8a6.6 6.6 0 0 1 13 0z" fill="#c8202f"/><circle cx="23" cy="5" r="2.2" fill="#fff"/>
+      <path d="M22 16h15l3 13H20z" fill="#2c6e49"/><path d="M23 16h13v3H23z" fill="#c8202f"/><path d="M36 17l7-3" stroke="#c8202f" stroke-width="3" stroke-linecap="round"/>
+      <path d="M38 21l8 4" stroke="#2c6e49" stroke-width="4" stroke-linecap="round"/>
+      <path d="M12 29h40v5H12z" fill="#b5652d"/><path d="M12 29h40v1.6H12z" fill="#d98c4a"/>
+      <path d="M18 34v4M46 34v4" stroke="#7a3f17" stroke-width="2.4"/>
+      <path d="M6 40h44c6 0 9-3 9-7" fill="none" stroke="#e6e9f5" stroke-width="2.8" stroke-linecap="round"/>
+    </svg></div></div>
     <ol></ol>
   </nav>
 

@@ -34,9 +34,8 @@ create or replace function public.register_lead(p_email text, p_name text, p_con
 returns uuid language plpgsql security definer set search_path = public as $$
 declare v_id uuid;
 begin
-  if p_consent is not true then raise exception 'consent required'; end if;
   if p_email !~* '^[^@\s]+@[^@\s]+\.[^@\s]+$' or length(p_email) > 200 then raise exception 'invalid email'; end if;
-  insert into leads (email, name, consent, source) values (lower(trim(p_email)), left(p_name, 80), true, left(p_source, 120))
+  insert into leads (email, name, consent, source) values (lower(trim(p_email)), left(p_name, 80), coalesce(p_consent, false), left(p_source, 120))
   on conflict ((lower(email))) do update set name = coalesce(excluded.name, leads.name)
   returning id into v_id;
   return v_id;

@@ -44,7 +44,7 @@ $('#hireTop').href = `https://wa.me/2347059044266?text=${encodeURIComponent('Hi 
 // ------------------------------------------------------------ renderer
 const canvas = $('#scene');
 const renderer = new THREE.WebGLRenderer({ canvas, antialias: !isMobile, powerPreference: 'high-performance' });
-renderer.setPixelRatio(Math.min(devicePixelRatio, isMobile ? 1.5 : 1.75));
+renderer.setPixelRatio(location.search.includes('shot') ? devicePixelRatio : Math.min(devicePixelRatio, isMobile ? 1.5 : 1.75));   // film capture renders at full sharpness
 renderer.setSize(innerWidth, innerHeight);
 renderer.toneMapping = THREE.ACESFilmicToneMapping; renderer.toneMappingExposure = 0.95;
 renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFSoftShadowMap;

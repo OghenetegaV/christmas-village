@@ -204,3 +204,10 @@ body.preview #nav { top: 0; }
 @media (max-width: 760px) {
   #sound.nudge::after { right: 50%; top: calc(100% + 30px); transform: translateX(50%); }
 }
+
+/* scrollbar: thin, quiet, snow-coloured */
+html { scrollbar-width: thin; scrollbar-color: rgba(233, 240, 251, .35) transparent; }
+::-webkit-scrollbar { width: 8px; height: 8px; }
+::-webkit-scrollbar-track { background: transparent; }
+::-webkit-scrollbar-thumb { background: rgba(233, 240, 251, .3); border-radius: 8px; }
+::-webkit-scrollbar-thumb:hover { background: rgba(233, 240, 251, .55); }

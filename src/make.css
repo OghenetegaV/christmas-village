@@ -281,3 +281,20 @@ input::placeholder, textarea::placeholder { color: rgba(255, 255, 255, .4); }
 /* publish matches the other main buttons: pine green, not red */
 #editor .wcard .pub { background: var(--pine); }
 #editor .wcard .pub:hover { background: var(--pine-d); }
+
+/* adjustable split between the form and the preview (desktop) */
+#editor { grid-template-columns: minmax(340px, var(--lw, 1fr)) 14px minmax(360px, 1fr); }
+.splitter { position: relative; cursor: col-resize; touch-action: none; background: #f1e9db; outline: none; }
+.splitter i { position: absolute; left: 50%; top: 50%; width: 4px; height: 44px; margin: -22px 0 0 -2px; border-radius: 4px; background: #cdbfa6; transition: background .2s, height .2s; }
+.splitter:hover i, .splitter:focus-visible i, #editor.resizing .splitter i { background: var(--pine); height: 64px; margin-top: -32px; }
+#editor.resizing { cursor: col-resize; user-select: none; }
+#editor.resizing iframe { pointer-events: none; }
+#editor .previewwrap { padding-left: 4px; }
+@media (max-width: 860px) { .splitter { display: none; } }
+
+/* scrollbars: thin and in the page colours */
+#editor .wiz { scrollbar-width: thin; scrollbar-color: #d6c8ae transparent; }
+#editor .wiz::-webkit-scrollbar { width: 10px; }
+#editor .wiz::-webkit-scrollbar-track { background: transparent; }
+#editor .wiz::-webkit-scrollbar-thumb { background: #d6c8ae; border-radius: 10px; border: 3px solid #fbf6ee; }
+#editor .wiz::-webkit-scrollbar-thumb:hover { background: #1f5135; }

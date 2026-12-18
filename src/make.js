@@ -165,6 +165,22 @@ document.addEventListener('focusin', e => {
   if (stop !== null) post({ type: 'goto', stop });
 });
 
+// ------------------------------------------------------------ drag the divider to resize form / preview
+(() => {
+  const ed = $('#editor'), sp = $('#splitter'); if (!sp) return;
+  const KEY = 'hb-split', MIN_L = 340, MIN_R = 360;
+  const set = px => { const max = ed.clientWidth - MIN_R - 14; px = Math.round(Math.max(MIN_L, Math.min(max, px))); ed.style.setProperty('--lw', px + 'px'); return px; };
+  try { const v = +localStorage.getItem(KEY); if (v) requestAnimationFrame(() => set(v)); } catch {}
+  let drag = false;
+  sp.addEventListener('pointerdown', e => { drag = true; sp.setPointerCapture(e.pointerId); ed.classList.add('resizing'); });
+  sp.addEventListener('pointermove', e => { if (drag) set(e.clientX - ed.getBoundingClientRect().left); });
+  const end = () => { if (!drag) return; drag = false; ed.classList.remove('resizing'); try { localStorage.setItem(KEY, parseInt(getComputedStyle(ed).getPropertyValue('--lw'))); } catch {} };
+  sp.addEventListener('pointerup', end); sp.addEventListener('pointercancel', end);
+  sp.addEventListener('keydown', e => { if (e.key !== 'ArrowLeft' && e.key !== 'ArrowRight') return; e.preventDefault();
+    const cur = $('.wiz').getBoundingClientRect().width; try { localStorage.setItem(KEY, set(cur + (e.key === 'ArrowLeft' ? -40 : 40))); } catch {} });
+  sp.addEventListener('dblclick', () => { ed.style.removeProperty('--lw'); try { localStorage.removeItem(KEY); } catch {} });
+})();
+
 // ------------------------------------------------------------ preview iframe
 const frame = $('#preview');
 let previewReady = false, pvT;

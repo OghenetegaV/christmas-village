@@ -1,0 +1,18 @@
+import puppeteer from 'puppeteer-core';
+const b = await puppeteer.launch({ executablePath: 'C:/Program Files/Google/Chrome/Application/chrome.exe', headless: 'new', args: ['--enable-gpu', '--use-angle=d3d11', '--ignore-gpu-blocklist'] });
+const p = await b.newPage(); const errs = []; p.on('pageerror', e => errs.push(e.message));
+const w = ms => new Promise(r => setTimeout(r, ms));
+await p.setViewport({ width: 1366, height: 640 });
+await p.goto('http://localhost:5199/make.html', { waitUntil: 'domcontentloaded' });
+await p.evaluate(() => { localStorage.clear(); localStorage.setItem('hb-lead', JSON.stringify({ id: 'demo-test', name: 'Ada' })); });
+await p.goto('http://localhost:5199/make.html?edit', { waitUntil: 'domcontentloaded' }); await w(3000);
+await p.click('.wcard[data-pos=now] .next').catch(() => {});
+await p.type('[data-f=to]', 'Mum'); await p.type('[data-f=from]', 'Ada'); await p.click('.wcard[data-pos=now] .next'); await w(1400);
+await p.click('.wcard[data-pos=now] .next'); await w(1400);
+const r = await p.$eval('#splitter', e => { const b = e.getBoundingClientRect(); return [b.x + b.width / 2, b.y + b.height / 2]; });
+await p.mouse.move(r[0], r[1]); await p.mouse.down(); await p.mouse.move(r[0] - 200, r[1], { steps: 10 }); await p.mouse.up(); await w(600);
+console.log('form width after drag:', await p.$eval('.wiz', e => Math.round(e.getBoundingClientRect().width)), 'saved:', await p.evaluate(() => localStorage.getItem('hb-split')));
+await p.screenshot({ path: 'shots/e2e/split.png' });
+await p.reload({ waitUntil: 'domcontentloaded' }); await w(2000);
+console.log('after reload:', await p.$eval('.wiz', e => Math.round(e.getBoundingClientRect().width)));
+console.log('errors', errs); await b.close();

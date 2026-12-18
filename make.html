@@ -49,7 +49,7 @@
       <p class="muted">Your email is how you'll find and edit your village later.</p>
       <label>Your first name<input name="name" maxlength="40" required placeholder="Ada" autocomplete="given-name" /></label>
       <label>Your email<input name="email" type="email" maxlength="200" required placeholder="you@example.com" autocomplete="email" /></label>
-      <label class="check"><input type="checkbox" name="consent" required /> <span>I agree to my email being stored, and to the occasional note from Victoria about new things she makes. Unsubscribe anytime.</span></label>
+      <label class="check"><input type="checkbox" name="consent" required /> <span>Keep my email so I can come back and edit my village. Happy to hear from Victoria now and then too (unsubscribe anytime).</span></label>
       <button class="btn gold big" type="submit">Start building →</button>
       <p class="err" id="gateErr"></p>
     </form>
@@ -127,6 +127,7 @@
       </div>
     </aside>
 
+    <div class="splitter" id="splitter" role="separator" aria-orientation="vertical" aria-label="Drag to resize" tabindex="0"><i></i></div>
     <main class="previewwrap">
       <div class="pv-head"><span>Live preview</span><small>Scroll inside it, or click any field on the left to jump there.</small></div>
       <iframe id="preview" title="Live preview of your village" src="/?preview" allow="autoplay"></iframe>

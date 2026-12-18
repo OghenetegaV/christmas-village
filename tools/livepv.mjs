@@ -1,0 +1,13 @@
+import puppeteer from 'puppeteer-core';
+const BASE = process.argv[2] || 'https://my-christmas-village.onrender.com';
+const b = await puppeteer.launch({ executablePath: 'C:/Program Files/Google/Chrome/Application/chrome.exe', headless: 'new', args: ['--enable-gpu', '--use-angle=d3d11', '--ignore-gpu-blocklist'] });
+const p = await b.newPage(); const errs = []; p.on('pageerror', e => errs.push(e.message));
+await p.setViewport({ width: 1366, height: 700 });
+await p.goto(BASE + '/make', { waitUntil: 'domcontentloaded', timeout: 90000 });
+await p.evaluate(() => { localStorage.clear(); localStorage.setItem('hb-lead', JSON.stringify({ id: 'demo-test', name: 'Ada' })); localStorage.setItem('hb-draft', JSON.stringify({ to: 'Mum', from: 'Ada', title: '', message: '', photos: [], shoutouts: Array.from({ length: 10 }, () => ({})) })); });
+await p.goto(BASE + '/make?edit', { waitUntil: 'domcontentloaded', timeout: 90000 });
+await new Promise(r => setTimeout(r, 25000));
+const f = p.frames().find(x => x.url().includes('preview'));
+console.log('frame url:', f && f.url());
+console.log('brand:', f && await f.$eval('.brand', e => e.innerText.replace(/\n/g, ' / ')).catch(e => 'ERR ' + e.message));
+console.log('errors', errs); await b.close();

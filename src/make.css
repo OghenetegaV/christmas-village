@@ -308,3 +308,8 @@ input::placeholder, textarea::placeholder { color: rgba(255, 255, 255, .4); }
   .stepper span { display: none; }
   .stepper button { justify-content: center; }
 }
+
+/* cards that swiped away must not make the form scroll sideways (phones jumped right on focus) */
+@media (max-width: 860px) { #stage { overflow-x: clip; overflow-clip-margin: 18px; } }
+#stage .wcard { min-width: 0; max-width: 100%; }
+.voicedone audio { flex: 1 1 0; width: 0; }

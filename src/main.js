@@ -16,6 +16,7 @@ import { setPhotos, updatePhotos } from './photos.js';
 const QS = new URLSearchParams(location.search);
 const SLUG = location.pathname.match(/\/v\/([a-z0-9-]+)/)?.[1] || QS.get('v');
 const PREVIEW = QS.has('preview');
+const WISH_KEY = import.meta.env.VITE_WISH_KEY || '';
 const PERSONAL = !!SLUG || PREVIEW;
 const CREATOR = { make: '/make.html' + (SLUG ? `?ref=${SLUG}` : ''), x: 'https://x.com/itsVictoria_dev' };
 const villageData = SLUG ? getVillage(SLUG).catch(() => null) : null;
@@ -316,6 +317,9 @@ $('#wishbar').addEventListener('submit', e => {
   el.innerHTML = `“${escapeHtml(wish)}”<br><b>— ${escapeHtml(name)}</b>`; $('#labels').appendChild(el);
   labels.push({ el, w, born: performance.now() });
   const saved = JSON.parse(localStorage.getItem('hollybrook-wishes') || '[]'); saved.push({ name, wish }); localStorage.setItem('hollybrook-wishes', JSON.stringify(saved.slice(-30)));
+  // brand village only: every wish is emailed to Victoria (Web3Forms; the access key is public by design)
+  if (!PERSONAL && WISH_KEY) fetch('https://api.web3forms.com/submit', { method: 'POST', headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
+    body: JSON.stringify({ access_key: WISH_KEY, subject: `New wish from ${name} 🎄`, from_name: 'Hollybrook wishes', name, message: wish, stop: STOPS[curStop]?.[0] || '', page: location.href }) }).catch(() => {});
   track('wish_sent', { has_name: name !== 'A friend', wish_length: wish.length, stop_name: STOPS[curStop]?.[0], wishes_this_visit: ++wishCount });
   e.target.reset(); document.body.classList.remove('wishopen'); $('#wishfab').setAttribute('aria-expanded', 'false'); toast(`Your wish is floating over Hollybrook, ${escapeHtml(name)} ✨`);
 });

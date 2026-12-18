@@ -41,7 +41,7 @@ $('#gateForm').addEventListener('submit', async e => {
   const f = new FormData(e.target), btn = e.target.querySelector('button[type=submit]');
   btn.disabled = true; btn.textContent = 'One moment…'; $('#gateErr').textContent = '';
   try {
-    const id = await registerLead({ email: f.get('email').trim(), name: f.get('name').trim(), consent: false, source: SOURCE });   // no marketing opt-in is asked; the email is only for finding and editing the village
+    const id = await registerLead({ email: f.get('email').trim(), name: f.get('name').trim(), consent: !!f.get('consent'), source: SOURCE });
     lead = { id, name: f.get('name').trim() }; save(K.lead, lead);
     if (!draft.from) draft.from = lead.name;
     track('lead_captured', { source: SOURCE });     // no email sent to analytics

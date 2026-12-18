@@ -298,3 +298,13 @@ input::placeholder, textarea::placeholder { color: rgba(255, 255, 255, .4); }
 #editor .wiz::-webkit-scrollbar-track { background: transparent; }
 #editor .wiz::-webkit-scrollbar-thumb { background: #d6c8ae; border-radius: 10px; border: 3px solid #fbf6ee; }
 #editor .wiz::-webkit-scrollbar-thumb:hover { background: #1f5135; }
+
+/* steps bar fits whatever width the form side is dragged to */
+#editor .wiz { container-type: inline-size; container-name: wiz; }
+.stepper li { min-width: 0; }
+.stepper button { min-width: 0; }
+.stepper span { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+@container wiz (max-width: 500px) {      /* too narrow for names: numbers only, the line below says where you are */
+  .stepper span { display: none; }
+  .stepper button { justify-content: center; }
+}

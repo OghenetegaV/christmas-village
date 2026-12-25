@@ -12,7 +12,7 @@ import { initAnalytics, track } from './analytics.js';
 // ------------------------------------------------------------ personal villages (/v/slug) and the editor preview (?preview)
 import { getVillage } from './backend.js';
 import { applyText } from './personal.js';
-import { setPhotos, updatePhotos } from './photos.js';
+import { setPhotos, updatePhotos, photoAt, setHover } from './photos.js';
 const QS = new URLSearchParams(location.search);
 const SLUG = location.pathname.match(/\/v\/([a-z0-9-]+)/)?.[1] || QS.get('v');
 const PREVIEW = QS.has('preview');
@@ -472,3 +472,63 @@ document.addEventListener('click', e => {
   const row = e.target.closest?.('[data-dev]'); if (row) track('contact_click', { method: row.dataset.dev, location: 'dev_popup' });
 });
 addEventListener('keydown', e => { if (e.key === 'Escape') { const dev = document.getElementById('dev'); if (dev) dev.hidden = true; } });
+
+// ---- tap a photo on the tree or the market to see it big
+const pbox = document.createElement('div');
+pbox.id = 'photobox'; pbox.hidden = true;
+pbox.setAttribute('role', 'dialog'); pbox.setAttribute('aria-label', 'Photo');
+pbox.innerHTML = '<button type="button" class="pbx" aria-label="Close">&times;</button>' +
+  '<button type="button" class="pbnav prev" aria-label="Previous photo">&#8249;</button>' +
+  '<img alt="" /><button type="button" class="pbnav next" aria-label="Next photo">&#8250;</button><p class="pbcount"></p>';
+document.body.appendChild(pbox);
+let pbList = [], pbAt = 0;
+function showPhoto(k) {
+  pbAt = (k + pbList.length) % pbList.length;
+  const img = pbox.querySelector('img');
+  img.classList.remove('in'); img.src = pbList[pbAt];
+  img.onload = () => img.classList.add('in');
+  const multi = pbList.length > 1;
+  pbox.querySelectorAll('.pbnav').forEach(b => b.hidden = !multi);
+  pbox.querySelector('.pbcount').textContent = multi ? `${pbAt + 1} / ${pbList.length}` : '';
+}
+function openPhoto(list, k) {
+  pbList = list; showPhoto(k); pbox.hidden = false; setHover(null); canvas.style.cursor = '';
+  requestAnimationFrame(() => pbox.classList.add('on'));
+  lenis.stop(); track('photo_open', { index: k, count: list.length, stop_name: STOPS[curStop]?.[0] });
+}
+function closePhoto() {
+  pbox.classList.remove('on'); setTimeout(() => { pbox.hidden = true; }, 250);
+  if ($('#loader').classList.contains('gone')) lenis.start();
+}
+pbox.addEventListener('click', e => {
+  if (e.target.closest('.pbx') || e.target === pbox) closePhoto();
+  else if (e.target.closest('.prev')) showPhoto(pbAt - 1);
+  else if (e.target.closest('.next')) showPhoto(pbAt + 1);
+});
+addEventListener('keydown', e => {
+  if (pbox.hidden) return;
+  if (e.key === 'Escape') closePhoto();
+  if (e.key === 'ArrowRight') showPhoto(pbAt + 1);
+  if (e.key === 'ArrowLeft') showPhoto(pbAt - 1);
+});
+// a tap is a short press that barely moves, so scrolling or swiping never opens a photo
+let downAt = null;
+canvas.addEventListener('pointerdown', e => { downAt = { x: e.clientX, y: e.clientY, t: performance.now() }; });
+canvas.addEventListener('pointerup', e => {
+  if (!downAt) return;
+  const moved = Math.hypot(e.clientX - downAt.x, e.clientY - downAt.y), quick = performance.now() - downAt.t < 600;
+  downAt = null;
+  if (moved > 10 || !quick || !pbox.hidden) return;
+  const hit = photoAt(e.clientX, e.clientY, camera);
+  if (hit) openPhoto(hit.list, hit.i);
+});
+let hoverQueued = false;
+canvas.addEventListener('pointermove', e => {
+  if (e.pointerType !== 'mouse' || hoverQueued) return;
+  hoverQueued = true;
+  requestAnimationFrame(() => {
+    hoverQueued = false;
+    const hit = photoAt(e.clientX, e.clientY, camera);
+    setHover(hit?.root); canvas.style.cursor = hit ? 'zoom-in' : '';
+  });
+});

@@ -7,6 +7,9 @@ const wood = new THREE.MeshStandardMaterial({ color: '#7a4a2a', roughness: 0.8 }
 
 let group = null;
 const swing = [];
+const hits = [];      // clickable photo meshes: { mesh, i, root }
+let photoList = [];
+const ray = new THREE.Raycaster();
 
 /** Square-crop a texture so any photo fills a round or square frame. */
 function cover(tex, aspect = 1) {
@@ -22,8 +25,9 @@ function photoMat(tex) {
 
 export function setPhotos(scene, urls = []) {
   if (group) { scene.remove(group); group.traverse(o => { o.geometry?.dispose(); if (o.material?.map) o.material.map.dispose(); }); }
-  group = new THREE.Group(); scene.add(group); swing.length = 0;
+  group = new THREE.Group(); scene.add(group); swing.length = 0; hits.length = 0;
   const list = urls.filter(Boolean).slice(0, 8);
+  photoList = list;
   if (!list.length) return;
 
   // ---- ornaments on the giant tree (tree at origin, ~14 high, ~3.8 base radius). Spread over the side facing Main Street.
@@ -41,6 +45,7 @@ export function setPhotos(scene, urls = []) {
     const cap = new THREE.Mesh(new THREE.CylinderGeometry(0.09, 0.11, 0.16, 12), gold); cap.position.y = 0.72;
     const hook = new THREE.Mesh(new THREE.TorusGeometry(0.07, 0.015, 6, 16), gold); hook.position.y = 0.84;
     orn.add(disc, ring, back, cap, hook); group.add(orn);
+    hits.push({ mesh: disc, i, root: orn }, { mesh: ring, i, root: orn });
     swing.push([orn, a, i * 1.7]);
     loader.load(url, t => { disc.material.map = disc.material.emissiveMap = cover(t, 1); disc.material.needsUpdate = true; });
   });
@@ -55,10 +60,24 @@ export function setPhotos(scene, urls = []) {
     const pic = new THREE.Mesh(new THREE.PlaneGeometry(1.32, 1.02), photoMat(new THREE.Texture())); pic.position.set(0, 2.35, 0.045);
     const snow = new THREE.Mesh(new THREE.BoxGeometry(1.58, 0.08, 0.16), new THREE.MeshStandardMaterial({ color: '#f4f7ff' })); snow.position.y = 2.99;
     f.add(...legs, frame, pic, snow); group.add(f);
+    hits.push({ mesh: pic, i, root: f }, { mesh: frame, i, root: f });
     loader.load(url, t => { pic.material.map = pic.material.emissiveMap = cover(t, 1.32 / 1.02); pic.material.needsUpdate = true; });
   });
 }
 
+let hovered = null;
 export function updatePhotos(t) {
   for (const [o, a, ph] of swing) { o.rotation.z = Math.sin(t * 1.2 + ph) * 0.06; o.rotation.y = a + Math.sin(t * 0.7 + ph) * 0.08; }
+  for (const h of hits) { const k = h.root === hovered ? 1.12 : 1; h.root.scale.lerp(new THREE.Vector3(k, k, k), 0.18); }
 }
+
+/** Which photo (if any) is under a screen point. x, y are client pixels. */
+export function photoAt(x, y, camera) {
+  if (!hits.length) return null;
+  ray.setFromCamera({ x: x / innerWidth * 2 - 1, y: -(y / innerHeight) * 2 + 1 }, camera);
+  const hit = ray.intersectObjects(hits.map(h => h.mesh), false)[0];
+  if (!hit || hit.distance > 40) return null;
+  const h = hits.find(h => h.mesh === hit.object);
+  return { i: h.i, root: h.root, list: photoList };
+}
+export function setHover(root) { hovered = root || null; }

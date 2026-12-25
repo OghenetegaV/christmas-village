@@ -1,7 +1,7 @@
 // Google Analytics 4 (+ optional Microsoft Clarity) with Consent Mode v2.
 // Fill in the IDs below. Nothing loads while an ID is empty.
 export const ANALYTICS = {
-  ga4: '',        // e.g. 'G-ABC123XYZ9'  (GA4 → Admin → Data streams → Web → Measurement ID)
+  ga4: 'G-0PMX6M1LVR',        // e.g. 'G-ABC123XYZ9'  (GA4 → Admin → Data streams → Web → Measurement ID)
   clarity: '',    // optional, e.g. 'abcd1234ef' (clarity.microsoft.com → Settings → Project ID)
 };
 

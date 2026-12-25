@@ -3,8 +3,8 @@
 import { createClient } from '@supabase/supabase-js';
 
 export const BACKEND = {
-  url: '',       // Supabase → Project Settings → API → Project URL
-  anonKey: '',   // Supabase → Project Settings → API → anon public key
+  url: 'https://msmauwxjzjqwgxztwvoo.supabase.co',       // Supabase → Project Settings → API → Project URL
+  anonKey: 'sb_publishable_d9xJxWrGM3a7ptO9tXBoKQ_XCmPTXKK',   // Supabase → Project Settings → API → anon public key
 };
 
 const sb = BACKEND.url && BACKEND.anonKey ? createClient(BACKEND.url, BACKEND.anonKey) : null;
